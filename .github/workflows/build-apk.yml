@@ -4,18 +4,26 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # GitHub 的 ubuntu 机器已预装 Android SDK；这里只确认许可已接受、平台已安装
+      - name: Prepare Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
       - name: Build APK
         run: |
@@ -31,3 +39,14 @@ jobs:
         with:
           name: PLC-Simulator-APK
           path: out/PLC-Simulator.apk
+
+      # 发布到 Releases，平板上点链接就能直接下载
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/PLC-Simulator.apk \
+            --title "PLC 仿真器 APK（最新版）" \
+            --notes "离线版 PLC 梯形图仿真器。下载 PLC-Simulator.apk，在安卓平板上安装即可（需允许安装未知来源应用）。"
