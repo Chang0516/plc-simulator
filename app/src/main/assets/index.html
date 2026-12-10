@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151c24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PLC Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1318;--panel:#151c24;--panel2:#1b242f;--line:#283342;--text:#dbe3ec;--muted:#8796a8;--on:#39d98a;--accent:#f5b544;--danger:#ff6161;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:inherit;color:inherit}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{flex:none;width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#2b8a5d,#1d4f7a);display:grid;place-items:center;font:700 11px var(--mono)}
+.status{flex:none;display:flex;align-items:center;gap:6px;font:600 12px var(--mono);padding:4px 10px;border-radius:999px;background:#2a1a1c;color:var(--danger)}
+.status i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.run{background:#14291f;color:var(--on)}
+.status.run i{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hg{display:flex;align-items:center;gap:8px;flex:none}
+.btn{min-height:44px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 16px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#1f6f4a;border-color:#2b8a5d;font-weight:600;min-width:104px}
+.btn.stop{background:#7a2b2b;border-color:#9a3a3a;font-weight:600;min-width:104px}
+.btn.danger{color:var(--danger);border-color:#5a3030}
+.btn.full{width:100%;margin-top:6px}
+select,input[type=text],input[type=number]{min-height:44px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 10px;outline:none;width:100%;font-size:16px}
+select:focus,input:focus{border-color:#4a6a8c}
+.hg select{width:auto;max-width:190px}
+/* 横屏平板：三栏 */
+main{flex:1;min-height:0;display:grid;grid-template-columns:136px minmax(0,1fr) 284px;gap:10px;padding:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;min-height:0}
+.panel h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.tb,.io{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tb{overflow-x:hidden}
+.tb>h2{display:none}
+.tb h3{margin:8px 0 5px;font-size:11px;font-weight:600;color:var(--muted)}
+.tb h3:first-child{margin-top:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;min-width:0;overflow:hidden;padding:5px 2px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;font-size:12px;color:#b8c4d2}
+.tool.armed{border-color:var(--accent);background:#3a2f12;box-shadow:0 0 0 2px rgba(245,181,68,.35)}
+.tool:active{border-color:var(--accent);background:#2a2412}
+.tool svg{width:36px;height:22px;color:#c9d4e3;pointer-events:none}
+.tool span{pointer-events:none;font-size:11px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghost{position:fixed;z-index:50;pointer-events:none;padding:8px 12px;border-radius:10px;background:#26303c;border:1px solid var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.55);display:flex;align-items:center;gap:6px;font-size:13px;transform:translate(-50%,-150%)}
+.ghost svg{width:40px;height:24px;color:#fff}
+.stage{position:relative;display:flex;flex-direction:column;padding:8px}
+.canvas-wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#10161d;border:1px solid #1f2935}
+.canvas-wrap{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.canvas-wrap svg{display:block;margin:0 auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.slot{fill:#141b23;stroke:#1f2a36;stroke-width:1}
+.slot.oc{fill:#161c28;stroke:#262f45;stroke-dasharray:4 3}
+.hov{fill:rgba(245,181,68,.16);stroke:var(--accent);stroke-width:1.5}
+.bad{fill:rgba(255,97,97,.14);stroke:var(--danger);stroke-width:1.5}
+.selr{fill:none;stroke:var(--accent);stroke-width:2.5}
+.el .hit{fill:transparent}
+svg .ad{font:600 12px var(--mono);fill:var(--accent);text-anchor:middle}
+svg .sy{font-size:11px;fill:var(--muted);text-anchor:middle}
+svg .tx{font:700 11px var(--mono);text-anchor:middle}
+svg .bv{font:11px var(--mono);fill:#a9b7c8}
+.hint{flex:none;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.hint b{color:#b8c4d2;font-weight:600}
+/* 属性浮层 */
+.sheet{position:absolute;right:16px;bottom:16px;width:300px;max-height:calc(100% - 32px);overflow-y:auto;background:#1a222c;border:1px solid #3a4757;border-radius:16px;padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:none;z-index:10}
+.sheet.show{display:block}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--muted);font-weight:600}
+.sheet-h button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px}
+.props label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.props label>select,.props label>input{margin-top:3px;color:var(--text)}
+.ptitle{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:10px;font-size:16px}
+.ptitle svg{width:40px;height:24px;color:var(--accent)}
+.seg{display:flex;gap:4px;margin-top:3px}
+.seg button{flex:1;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:13px}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:#2a2412}
+/* I/O */
+.ios{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+.card{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-width:0}
+.card.in{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.card.in:active{transform:scale(.98)}
+.card.in.on{border-color:#2b8a5d;background:#16301f}
+.card .t{min-width:0}
+.card .a{font:600 12px var(--mono);color:var(--accent)}
+.card .n{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4cfdc}
+.led{flex:none;width:16px;height:16px;border-radius:50%;background:#2a3542;box-shadow:inset 0 0 0 1px #3a4757}
+.card.in.on .led{background:var(--on);box-shadow:0 0 10px var(--on)}
+.lamp{flex:none;width:22px;height:22px;border-radius:50%;background:#2a3542;box-shadow:inset 0 0 0 1px #3a4757}
+.card.out.on .lamp{background:var(--lc);box-shadow:0 0 14px var(--lc)}
+.scene-box{margin-bottom:12px}
+.scene-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.scene-h select{width:auto;min-height:36px;font-size:14px;padding:0 8px}
+#scene svg{display:block;width:100%;height:auto;border-radius:10px;background:#10161d;border:1px solid #1f2935}
+.scene-box.none #scene,.scene-box.none .scene-map{display:none}
+.scene-map{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.scene-map b{color:var(--accent);font-family:var(--mono);font-weight:600}
+.card{position:relative}
+.card .k{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.drv .k{color:#4da3ff}
+.card.drv{border-style:dashed}
+.cfg{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0}
+.cfg:hover,.cfg:active{border-color:var(--line);color:var(--text);background:#232d39}
+.card.ai{flex-direction:column;align-items:stretch;gap:2px;padding-right:36px}
+.card.ai .val{font:600 16px var(--mono);color:#4da3ff}
+.card.ai input[type=range]{width:100%;min-height:28px;accent-color:#4da3ff;touch-action:none}
+.card.ai input[type=range]:disabled{opacity:.45}
+.note{font-size:12px;color:#4da3ff;background:#132233;border:1px solid #23415f;border-radius:8px;padding:6px 8px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2412;border:1px solid var(--accent);color:var(--accent);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+/* 竖屏平板 / 窄屏：工具条在上，I/O 停靠在下 */
+@media (max-width:1023px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .tb{display:flex;flex-wrap:wrap;gap:6px 10px;overflow:visible;padding:8px}
+  .tb h2,.tb h3{display:none}
+  .tgrp{display:flex;flex:none}
+  .tgrp-wrap{display:flex;flex:none}.tgrp-wrap+.tgrp-wrap{padding-left:10px;border-left:1px solid var(--line)}
+  .tools{display:flex;gap:6px}
+  .tool{width:60px;min-height:54px;flex:none;touch-action:none}
+  .tool svg{width:36px;height:22px}
+  .io{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;overflow:visible;padding:8px 10px;align-items:start}
+  .io:has(.scene-box.none){grid-template-columns:110px minmax(0,1fr)}
+  .scene-h{flex-wrap:wrap}
+  .scene-h select{max-width:100%}
+  .scene-box{margin:0}
+  .io-lists{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px;min-width:0}
+  .card.ai{width:170px}
+  .io h2{margin:0;writing-mode:horizontal-tb;font-size:12px;max-width:64px}
+  .ios{display:flex;gap:6px;overflow-x:auto;margin:0;padding-bottom:2px}
+  .card{flex:none;width:128px;min-height:52px}
+  .card.in{touch-action:pan-x}
+  .sheet{left:12px;right:12px;width:auto;bottom:12px;max-height:52%}
+  .hint{display:none}
+}
+@media (max-width:600px){.tb{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}.tool{touch-action:pan-x}}
+@media (max-width:700px){.brand b{display:none}.hg{gap:6px}.btn{padding:0 12px}.btn.primary,.btn.stop{min-width:84px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">PLC</div><b data-t="title"></b><div class="status" id="status"><i></i><span>STOP</span></div></div>
+  <div class="hg">
+    <select id="selExample"></select>
+    <select id="selSpeed" title="speed"><option value="1">×1</option><option value="10">×10</option><option value="60">×60</option><option value="300">×300</option></select>
+    <button class="btn primary" id="btnRun"></button>
+    <button class="btn" id="btnClear" data-t="clear"></button>
+    <button class="btn" id="btnLang"></button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel tb" id="toolbox"></aside>
+  <section class="panel stage">
+    <div class="canvas-wrap" id="canvas"></div>
+    <div class="hint" id="hint"></div>
+    <div class="sheet" id="sheet"><div class="sheet-h"><span data-t="props"></span><button id="sheetClose" aria-label="close">✕</button></div><div class="props" id="props"></div></div>
+  </section>
+  <aside class="panel io">
+    <div class="scene-box" id="sceneBox">
+      <div class="scene-h"><span data-t="scene"></span><select id="selScene" aria-label="scene"></select></div>
+      <div id="scene"></div><div class="scene-map" id="sceneMap"></div>
+    </div>
+    <div class="io-lists">
+      <h2 data-t="inputs"></h2><div class="ios" id="inputs"></div>
+      <h2 data-t="analog" id="hAnalog"></h2><div class="ios" id="analog"></div>
+      <h2 data-t="outputs"></h2><div class="ios" id="outputs"></div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+"use strict";
+/* ========== 文本 ========== */
+const I18N={
+ zh:{title:'PLC 梯形图仿真器',run:'▶ 运行',stop:'■ 停止',clear:'清空',sureClear:'确认清空?',lang:'English',examples:'示例程序…',speed:'仿真速度（加快定时器）',
+  toolbox:'工具箱 · 拖到格子里',props:'属性',ladder:'梯形图',inputs:'输入 I · 点击操作',outputs:'输出',
+  g:{c:'触点',m:'比较（模拟量）',k:'连接',o:'输出'},
+  tools:{NO:'常开',NC:'常闭',P:'上升沿',GT:'大于 >',LT:'小于 <',EQ:'等于 =',W:'导线',V:'分支 ↓',OUT:'线圈',SET:'置位',RST:'复位',TON:'定时器',TONR:'保持定时器',CTU:'计数器',RES:'复位 T/C'},
+  noSel:'点击梯形图里的元件，在这里修改地址和参数。<br><br>拖动元件可以移动，拖出画布即删除。',
+  addr:'地址',name:'名称',sec:'时间（秒）',cnt:'计数值',del:'删除',kind:'触点类型',otype:'输出类型',inMode:'输入方式',push:'按钮',toggle:'开关',
+  hint:'右侧 <b>现场动画</b> 会自动驱动传感器 · <b>⋯</b> 设置输入/传感器 · <b>点工具再点格子</b> 放置，或直接拖过去 · <b>点元件</b> 改属性 · <b>长按元件</b> 拖动移动，拖出画布删除 · <b>点竖线</b> 删除 · 键盘 0–7 操作输入',
+  tOut:'触点只能放在左边的格子',tPin:'这一格是上面定时器/计数器的复位线 R，请把复位条件的触点放在这一行左边',tDrag:'按住拖到梯形图的格子里',tArm:'已选中，点一个格子放置（再点工具取消）',noName:'—',
+  areas:{I:'输入 I',Q:'输出 Q',M:'中间位 M',T:'定时器 T（秒）',C:'计数器 C',AI:'模拟量 AI'},
+  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机'},
+  sceneMap:{tank:'泵1 <b>Q0.1</b> · 泵2 <b>Q0.2</b> · 泵3 <b>Q0.3</b> · 排放阀 <b>Q0.4</b> · 搅拌 <b>Q0.5</b><br>高液位 <b>I0.5</b>(≥90%) · 低液位 <b>I0.6</b>(≤5%) · 液位 <b>AI0</b>',
+    conveyor:'传送带 <b>Q0.0</b> · 箱满灯 <b>Q0.1</b><br>光电传感器 <b>I0.2</b>（瓶子经过自动 ON）· 换箱 <b>I0.3</b>',
+    traffic:'红 <b>Q0.0</b> · 绿 <b>Q0.1</b> · 黄 <b>Q0.2</b>',motor:'电机 <b>Q0.0</b> · 过载 <b>I0.2</b>'},
+  drvLbl:{5:'高液位传感器',6:'低液位传感器',2:'光电传感器',AI0:'液位'},
+  inSet:'输入设置',aiSet:'模拟量设置',sensor:'传感器',sk:{photo:'光电',prox:'接近',limit:'限位',level:'液位',other:'其他'},
+  trig:'触发方式',manual:'手动（按住）',auto:'自动脉冲',period:'周期（秒）',onTime:'每次 ON（秒）',
+  drvNote:'这个输入由现场动画自动驱动，运行时不用手动操作。',drv:'现场驱动',unit:'单位',value:'数值',cmpVal:'比较值',openIO:'输入设置…',
+  full:'满',bottles:'瓶',resetNow:'立即复位',resHint:'定时器/计数器框有两条输入线：上面一行接 IN（启动/计数），紧挨着的下一行接 R（复位）。也可以用「复位 T/C」指令。TON 断电自动归零，TONR 断电会保留时间。',run2:'运行',stop2:'停止',ovl:'过载'},
+ en:{title:'PLC Ladder Simulator',run:'▶ Run',stop:'■ Stop',clear:'Clear',sureClear:'Sure?',lang:'中文',examples:'Examples…',speed:'Simulation speed (speeds up timers)',
+  toolbox:'Toolbox · drag onto the grid',props:'Properties',ladder:'Ladder',inputs:'Inputs I · tap to operate',outputs:'Outputs',
+  g:{c:'Contacts',m:'Compare (analog)',k:'Connect',o:'Outputs'},
+  tools:{NO:'NO',NC:'NC',P:'Rising',GT:'GT >',LT:'LT <',EQ:'EQ =',W:'Wire',V:'Branch ↓',OUT:'Coil',SET:'Set',RST:'Reset',TON:'Timer',TONR:'Ret. timer',CTU:'Counter',RES:'Reset T/C'},
+  noSel:'Click an element on the ladder to change its address and settings here.<br><br>Drag an element to move it; drag it off the canvas to delete.',
+  addr:'Address',name:'Name',sec:'Time (s)',cnt:'Count',del:'Delete',kind:'Contact type',otype:'Output type',inMode:'Input type',push:'Button',toggle:'Switch',
+  hint:'The <b>live scene</b> drives sensors automatically · <b>⋯</b> sets up an input/sensor · <b>tap a tool, then a cell</b> to place it, or drag it · <b>tap an element</b> to edit · <b>long-press an element</b> to move it, drag off the canvas to delete · <b>tap a vertical line</b> to remove it · keys 0–7 press inputs',
+  tOut:'Contacts go in the left cells',tPin:'This cell is the R (reset) line of the timer/counter above; put the reset contacts on the left of this row',tDrag:'Hold and drag it onto the ladder grid',tArm:'Selected: tap a cell to place it (tap the tool again to cancel)',noName:'—',
+  areas:{I:'Inputs I',Q:'Outputs Q',M:'Memory M',T:'Timers T (s)',C:'Counters C',AI:'Analog AI'},
+  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor'},
+  sceneMap:{tank:'Pump 1 <b>Q0.1</b> · Pump 2 <b>Q0.2</b> · Pump 3 <b>Q0.3</b> · Drain <b>Q0.4</b> · Mixer <b>Q0.5</b><br>High level <b>I0.5</b>(≥90%) · Low level <b>I0.6</b>(≤5%) · Level <b>AI0</b>',
+    conveyor:'Conveyor <b>Q0.0</b> · Box-full lamp <b>Q0.1</b><br>Photo sensor <b>I0.2</b> (ON as a bottle passes) · New box <b>I0.3</b>',
+    traffic:'Red <b>Q0.0</b> · Green <b>Q0.1</b> · Yellow <b>Q0.2</b>',motor:'Motor <b>Q0.0</b> · Overload <b>I0.2</b>'},
+  drvLbl:{5:'High level sensor',6:'Low level sensor',2:'Photo sensor',AI0:'Level'},
+  inSet:'Input settings',aiSet:'Analog settings',sensor:'Sensor',sk:{photo:'Photoelectric',prox:'Proximity',limit:'Limit switch',level:'Level',other:'Other'},
+  trig:'Trigger',manual:'Manual (hold)',auto:'Auto pulse',period:'Period (s)',onTime:'ON time (s)',
+  drvNote:'This input is driven by the live scene; no need to press it while running.',drv:'Scene-driven',unit:'Unit',value:'Value',cmpVal:'Compare value',openIO:'Input settings…',
+  full:'FULL',bottles:'',resetNow:'Reset now',resHint:'Timer/counter boxes have two input lines: the top row drives IN (start/count) and the row right below drives R (reset). The “Reset T/C” instruction also works. A TON clears itself when IN goes off; a TONR keeps its time until reset.',run2:'Running',stop2:'Stopped',ovl:'Overload'}
+};
+let LANG='zh';
+try{LANG=localStorage.getItem('plcsim.lang')||(/^zh/i.test(navigator.language)?'zh':'en');}catch(e){}
+const T=k=>I18N[LANG][k], li=()=>LANG==='zh'?0:1;
+
+/* ========== 常量 ========== */
+const COLS=8,OC=COLS-1,CW=92,OCW=128,RH=78,X0=24,Y0=8,MINROWS=6,SCAN=50,STORE='plcsim.grid.v1';
+const RR=X0+OC*CW+OCW, xOf=c=>X0+c*CW, yOf=r=>Y0+r*RH+RH/2;
+const ON='#39d98a',OFF='#4a5668',SYM='#c9d4e3';
+const CONTACTS=['NO','NC','P'],CMP=['GT','LT','EQ'],LOGIC=[...CONTACTS,...CMP],OPS={GT:'>',LT:'<',EQ:'='},OUTS=['OUT','SET','RST','TON','TONR','CTU','RES'];
+const BOXT=['TON','TONR','CTU'];
+const OUT_AREAS={OUT:['Q','M'],SET:['Q','M'],RST:['Q','M'],TON:['T'],TONR:['T'],CTU:['C'],RES:['T','C']};
+const ADDR={I:[...Array(8)].map((_,i)=>'I0.'+i),Q:[...Array(8)].map((_,i)=>'Q0.'+i),M:[...Array(8)].map((_,i)=>'M0.'+i),T:[...Array(8)].map((_,i)=>'T'+i),C:[...Array(8)].map((_,i)=>'C'+i),AI:[...Array(4)].map((_,i)=>'AI'+i)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const key=(r,c)=>r+','+c, unkey=k=>k.split(',').map(Number);
+const L=(x1,y1,x2,y2,c,w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const trunc=(t,n)=>t.length>n?t.slice(0,n)+'…':t;
+function parseAddr(a){a=String(a||'').toUpperCase();
+  let m=/^([IQM])0\.([0-7])$/.exec(a);if(m)return {area:m[1],idx:+m[2]};
+  m=/^AI([0-3])$/.exec(a);if(m)return {area:'AI',idx:+m[1]};
+  m=/^([TC])([0-7])$/.exec(a);return m?{area:m[1],idx:+m[2]}:null;}
+
+/* ========== 状态 ========== */
+const S={proj:null,running:false,inputs:Array(8).fill(false),inEff:Array(8).fill(false),ai:[0,0,0,0],simT:0,scn:{},drive:{I:{},AI:{}},mem:{},T:[],C:[],edges:{},P:{},cond:{},timer:null,lastT:0,speed:1,scale:1,sel:null,selIO:null,hover:null,dirty:true};
+function resetMem(){S.mem={I:Array(8).fill(false),Q:Array(8).fill(false),M:Array(8).fill(false)};
+  S.T=[...Array(8)].map(()=>({acc:0,done:false}));S.C=[...Array(8)].map(()=>({cv:0,done:false,prev:false}));
+  S.edges={};S.P={};S.cond={};S.simT=0;S.drive={I:{},AI:{}};S.scn=S.proj?(SCENES[S.proj.scene]||SCENES.none).init():{};refreshInputs();S.dirty=true;}
+const cells=()=>S.proj.cells, links=()=>S.proj.links, sym=a=>S.proj.symbols[a]||'';
+function getBit(a){const p=parseAddr(a);if(!p)return false;return p.area==='T'?S.T[p.idx].done:p.area==='C'?S.C[p.idx].done:S.mem[p.area][p.idx];}
+function setBit(a,v){const p=parseAddr(a);if(p&&(p.area==='Q'||p.area==='M'))S.mem[p.area][p.idx]=v;}
+
+/* ========== 扫描：按网络求解能流 ========== */
+function hasRpin(r){const el=cells()[key(r,OC)];return !!el&&BOXT.includes(el.t)&&!cells()[key(r+1,OC)]&&r+1<S.proj.rows;}
+const isPinRow=r=>r>0&&hasRpin(r-1);
+function networks(){const n=S.proj.rows,nets=[];let cur=[0];
+  for(let r=1;r<n;r++){let j=false;for(let b=1;b<=OC;b++)if(links()[key(r-1,b)])j=true;if(isPinRow(r))j=true;
+    if(j)cur.push(r);else{nets.push(cur);cur=[r];}}
+  nets.push(cur);return nets;}
+function getNum(a){const p=parseAddr(a);if(!p)return 0;
+  return p.area==='AI'?S.ai[p.idx]:p.area==='C'?S.C[p.idx].cv:p.area==='T'?S.T[p.idx].acc/1000:0;}
+function contactState(el,k){
+  if(CMP.includes(el.t)){const n=getNum(el.a),v=+el.v||0;return el.t==='GT'?n>v:el.t==='LT'?n<v:Math.round(n*100)===Math.round(v*100);}
+  const v=getBit(el.a);
+  if(el.t==='NC')return !v;
+  if(el.t==='P'){const pr=!!S.edges[k];S.edges[k]=v;return v&&!pr;}
+  return v;}
+function exec(el,p,dt,rst){const a=parseAddr(el.a);if(!a)return;const pre=+el.p||0;
+  switch(el.t){
+    case 'OUT':setBit(el.a,p);break;
+    case 'SET':if(p)setBit(el.a,true);break;
+    case 'RST':if(p)setBit(el.a,false);break;
+    case 'TON':if(a.area==='T'){const t=S.T[a.idx];if(rst){t.acc=0;t.done=false;}else if(p){t.acc=Math.min(t.acc+dt,pre);t.done=t.acc>=pre;}else{t.acc=0;t.done=false;}}break;
+    case 'TONR':if(a.area==='T'){const t=S.T[a.idx];if(rst)t.acc=0;else if(p)t.acc=Math.min(t.acc+dt,pre);t.done=!rst&&t.acc>=pre;}break;
+    case 'CTU':if(a.area==='C'){const k=S.C[a.idx];if(rst){k.cv=0;}else if(p&&!k.prev)k.cv++;k.prev=p;k.done=k.cv>=pre;}break;
+    case 'RES':if(p){if(a.area==='T')Object.assign(S.T[a.idx],{acc:0,done:false});if(a.area==='C')Object.assign(S.C[a.idx],{cv:0,done:false});}break;}}
+function evalNet(rows,dt){
+  const P=S.P,cs=cells(),lk=links();
+  rows.forEach(r=>{P[r]=Array(COLS).fill(false);P[r][0]=true;
+    for(let c=0;c<OC;c++){const k=key(r,c),el=cs[k];if(el)S.cond[k]=el.t==='W'?true:contactState(el,k);else delete S.cond[k];}});
+  for(let it=0;it<200;it++){let ch=false;
+    rows.forEach(r=>{for(let c=0;c<OC;c++)if(P[r][c]&&S.cond[key(r,c)]&&!P[r][c+1]){P[r][c+1]=true;ch=true;}});
+    rows.forEach(r=>{if(!P[r+1])return;for(let b=1;b<=OC;b++)if(lk[key(r,b)]&&P[r][b]!==P[r+1][b]){P[r][b]=P[r+1][b]=true;ch=true;}});
+    if(!ch)break;}
+  rows.forEach(r=>{const el=cs[key(r,OC)];if(el)exec(el,P[r][OC],dt,hasRpin(r)&&!!P[r+1]?.[OC]);});
+}
+function refreshInputs(){
+  const p=S.proj;if(!p)return;
+  for(let i=0;i<8;i++){const d=S.drive.I[i];let v=S.inputs[i];
+    if(d!==undefined)v=d;
+    else if(S.running&&p.inputModes[i]==='sensor'&&p.sensors[i].auto){const per=Math.max(100,+p.sensors[i].period||2000);v=v||(S.simT%per)<Math.max(50,+p.sensors[i].on||300);}
+    S.inEff[i]=v;}
+  for(let j=0;j<4;j++){const d=S.drive.AI[j];S.ai[j]=d!==undefined?d:(+p.analog[j].value||0);}
+}
+function scan(dt){
+  S.simT+=dt;
+  const sc=SCENES[S.proj.scene]||SCENES.none;S.drive=sc.step(S.scn,dt)||{I:{},AI:{}};S.drive.I=S.drive.I||{};S.drive.AI=S.drive.AI||{};
+  refreshInputs();
+  S.mem.I=S.inEff.slice();S.P={};networks().forEach(n=>evalNet(n,dt));S.dirty=true;}
+function run(){S.running=true;S.lastT=performance.now();clearInterval(S.timer);
+  S.timer=setInterval(()=>{const n=performance.now(),dt=Math.min(n-S.lastT,1000);S.lastT=n;let left=dt*S.speed;while(left>0){const d=Math.min(left,100);scan(d);left-=d;}},SCAN);ui();}
+function stop(){S.running=false;clearInterval(S.timer);resetMem();ui();}
+
+/* ========== 现场动画 ========== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lit=(on,c)=>on?c:'#2a3542';
+function pipe(d,on,t){return `<path d="${d}" fill="none" stroke="#3a4757" stroke-width="6" stroke-linejoin="round"/>`+(on?`<path d="${d}" fill="none" stroke="#4da3ff" stroke-width="2.5" stroke-dasharray="6 6" stroke-dashoffset="${-(t/40)%12}"/>`:'');}
+function pump(x,y,on,lbl,addr){return `<circle cx="${x}" cy="${y}" r="9" fill="${lit(on,'#39d98a')}" stroke="#5d6c80"/><text x="${x}" y="${y+3.5}" font-size="8" font-weight="700" text-anchor="middle" fill="${on?'#0e1318':'#c9d4e3'}">${lbl}</text><text x="${x}" y="${y-13}" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">${addr}</text>`;}
+const SCENES={
+  none:{init:()=>({}),step:()=>({}),draw:()=>''},
+  tank:{init:()=>({level:0,ang:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;let r=(q[1]?10:0)+(q[2]?10:0);if(q[4])r-=q[3]?12:4;
+      st.level=clamp(st.level+r*s,0,100);if(q[5])st.ang=(st.ang+300*s)%360;
+      return {I:{5:st.level>=90,6:st.level<=5},AI:{0:Math.round(st.level)}};},
+    draw(st){const q=S.mem.Q,t=S.simT,lv=st.level,tx=70,ty=34,tw=100,th=104,h=th*lv/100;
+      let s=pipe('M14 22H90V34',q[1],t)+pipe('M226 22H150V34',q[2],t)+pipe('M120 138V152H232',q[4],t);
+      s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="#141b23" stroke="#5d6c80" stroke-width="2"/>`;
+      s+=`<rect x="${tx+2}" y="${ty+th-h}" width="${tw-4}" height="${Math.max(0,h-2)}" rx="4" fill="#2f6fd6" opacity=".75"/>`;
+      s+=`<rect x="110" y="6" width="20" height="14" rx="3" fill="${lit(q[5],'#39d98a')}" stroke="#5d6c80"/><text x="120" y="16.5" font-size="8" font-weight="700" text-anchor="middle" fill="${q[5]?'#0e1318':'#c9d4e3'}">M</text><text x="136" y="16" font-size="8" fill="#f5b544" font-family="monospace">Q0.5</text>`;
+      s+=`<line x1="120" y1="20" x2="120" y2="122" stroke="#9aa7b7" stroke-width="2"/><g transform="translate(120 122) rotate(${st.ang})"><rect x="-16" y="-2.5" width="32" height="5" rx="2" fill="#9aa7b7"/></g>`;
+      s+=pump(34,22,q[1],'P1','Q0.1')+pump(206,22,q[2],'P2','Q0.2')+pump(200,152,q[3],'P3','Q0.3');
+      s+=`<path d="M150 146L160 152L150 158ZM170 146L160 152L170 158Z" fill="${lit(q[4],'#ff9f43')}" stroke="#5d6c80"/><text x="160" y="142" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.4</text>`;
+      const hi=lv>=90,lo=lv<=5,yh=ty+th-th*.9,yl=ty+th-th*.05;
+      s+=`<rect x="${tx+tw}" y="${yh-4}" width="10" height="8" fill="${lit(hi,'#39d98a')}"/><text x="${tx+tw+13}" y="${yh+3}" font-size="8" fill="#f5b544" font-family="monospace">I0.5</text>`;
+      s+=`<rect x="${tx+tw}" y="${yl-4}" width="10" height="8" fill="${lit(lo,'#39d98a')}"/><text x="${tx+tw+13}" y="${yl+3}" font-size="8" fill="#f5b544" font-family="monospace">I0.6</text>`;
+      s+=`<text x="${tx+8}" y="${ty+16}" font-size="13" font-weight="700" fill="#dbe3ec" font-family="monospace">${Math.round(lv)}%</text><text x="${tx+8}" y="${ty+27}" font-size="8" fill="#f5b544" font-family="monospace">AI0</text>`;
+      return s;}},
+  conveyor:{init:()=>({b:[],sp:1.2,box:0,roll:0,pn:false}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;
+      if(q[0]){st.sp+=s;if(st.sp>=1.6){st.sp=0;st.b.push(4);}st.b=st.b.map(x=>x+60*s);st.roll=(st.roll+s*240)%360;}
+      const n=st.b.filter(x=>x>=214).length;st.box+=n;st.b=st.b.filter(x=>x<214);
+      const nb=S.inputs[3];if(nb&&!st.pn)st.box=0;st.pn=nb;
+      return {I:{2:st.b.some(x=>Math.abs(x-120)<10)}};},
+    draw(st){const q=S.mem.Q,det=st.b.some(x=>Math.abs(x-120)<10);
+      let s=`<rect x="8" y="112" width="206" height="10" rx="5" fill="#2a3542" stroke="#5d6c80"/>`;
+      for(const cx of [14,208])s+=`<g transform="translate(${cx} 117) rotate(${st.roll})"><circle r="7" fill="#1b242f" stroke="#9aa7b7" stroke-width="1.5"/><line x1="-6" y1="0" x2="6" y2="0" stroke="#9aa7b7"/></g>`;
+      for(const x of st.b)s+=`<rect x="${x-7}" y="84" width="14" height="27" rx="4" fill="#4da3ff" opacity=".9"/><rect x="${x-3}" y="79" width="6" height="6" rx="1" fill="#4da3ff"/>`;
+      s+=`<rect x="113" y="52" width="14" height="12" rx="2" fill="#1b242f" stroke="#5d6c80"/><line x1="120" y1="64" x2="120" y2="110" stroke="${det?'#39d98a':'#ff6161'}" stroke-width="${det?3:1.5}" ${det?'':'stroke-dasharray="3 3"'}/><text x="131" y="61" font-size="8" fill="#f5b544" font-family="monospace">I0.2</text>`;
+      s+=`<path d="M206 126h28v34h-28z" fill="#3a2f12" stroke="#a37a2c"/><text x="220" y="147" font-size="12" font-weight="700" text-anchor="middle" fill="#f5b544" font-family="monospace">${st.box}</text>`;
+      s+=`<circle cx="190" cy="140" r="7" fill="${lit(q[1],'#f5b544')}"/><text x="190" y="158" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.1</text>`;
+      s+=`<circle cx="30" cy="142" r="9" fill="${lit(q[0],'#39d98a')}" stroke="#5d6c80"/><text x="30" y="145.5" font-size="8" font-weight="700" text-anchor="middle" fill="${q[0]?'#0e1318':'#c9d4e3'}">M</text><text x="44" y="145" font-size="8" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      return s;}},
+  traffic:{init:()=>({car:-30}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;if(q[1]||st.car>112)st.car+=55*s;else st.car=Math.min(98,st.car+55*s);if(st.car>250)st.car=-30;return {};},
+    draw(st){const q=S.mem.Q;let s=`<rect x="0" y="122" width="240" height="40" fill="#1b2128"/><line x1="0" y1="142" x2="240" y2="142" stroke="#5d6c80" stroke-dasharray="10 8"/><line x1="128" y1="122" x2="128" y2="162" stroke="#dbe3ec" stroke-width="3"/>`;
+      s+=`<rect x="160" y="10" width="34" height="92" rx="8" fill="#1b242f" stroke="#5d6c80"/><line x1="177" y1="102" x2="177" y2="122" stroke="#5d6c80" stroke-width="4"/>`;
+      [[0,'#ff4d4d',28],[2,'#ffcc33',56],[1,'#39d98a',84]].forEach(([i,c,y])=>s+=`<circle cx="177" cy="${y}" r="11" fill="${lit(q[i],c)}"/><text x="200" y="${y+3}" font-size="8" fill="#f5b544" font-family="monospace">Q0.${i}</text>`);
+      s+=`<g transform="translate(${st.car} 126)"><rect width="30" height="13" rx="4" fill="#4da3ff"/><circle cx="7" cy="14" r="3.5" fill="#0e1318"/><circle cx="23" cy="14" r="3.5" fill="#0e1318"/></g>`;
+      return s;}},
+  motor:{init:()=>({ang:0,spd:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;st.spd+=((q[0]?1:0)-st.spd)*Math.min(1,s*1.5);st.ang=(st.ang+st.spd*720*s)%360;return {};},
+    draw(st){const q=S.mem.Q,ov=S.inEff[2];let s=`<circle cx="90" cy="84" r="52" fill="#141b23" stroke="#5d6c80" stroke-width="2"/><g transform="translate(90 84) rotate(${st.ang})">`;
+      for(let k=0;k<3;k++)s+=`<path transform="rotate(${k*120})" d="M0 0C10 -12 12 -38 0 -44C-12 -38 -10 -12 0 0Z" fill="${q[0]?'#39d98a':'#4a5668'}" opacity=".9"/>`;
+      s+=`</g><circle cx="90" cy="84" r="6" fill="#9aa7b7"/>`;
+      s+=`<text x="160" y="64" font-size="13" font-weight="700" fill="${q[0]?'#39d98a':'#8796a8'}">${q[0]?T('run2'):T('stop2')}</text><text x="160" y="78" font-size="9" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      s+=`<rect x="158" y="96" width="62" height="20" rx="5" fill="${lit(ov,'#ff6161')}"/><text x="189" y="110" font-size="10" font-weight="700" text-anchor="middle" fill="${ov?'#0e1318':'#8796a8'}">${T('ovl')} I0.2</text>`;
+      return s;}}
+};
+function renderScene(){const sc=S.proj.scene||'none';$('sceneBox').classList.toggle('none',sc==='none');
+  if(sc==='none')return;$('scene').innerHTML=`<svg viewBox="0 0 240 166">${SCENES[sc].draw(S.scn)}</svg>`;}
+const drivenI=()=>S.proj.scene==='tank'?[5,6]:S.proj.scene==='conveyor'?[2]:[];
+const drivenAI=()=>S.proj.scene==='tank'?[0]:[];
+
+/* ========== 示例 ========== */
+function grid(spec,lk){const c={};
+  spec.forEach(([cs,out],r)=>{cs.forEach(([t,a,v],i)=>c[key(r,i)]=v!=null?{t,a,v}:{t,a});
+    if(out){for(let i=cs.length;i<OC;i++)c[key(r,i)]={t:'W'};if(out!=='R')c[key(r,OC)]={t:out[0],a:out[1],p:out[2]};}});
+  const l={};(lk||[]).forEach(([r,b])=>l[key(r,b)]=true);return {cells:c,links:l};}
+const EX={
+  motor:{name:['电机启停','Motor start/stop'],scene:'motor',modes:['push','push','toggle'],colors:['#39d98a','#4da3ff','#ff6161'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'I0.2':['过载','Overload'],'Q0.0':['电机','Motor'],'Q0.1':['运行灯','Running'],'Q0.2':['停止灯','Stopped'],'T0':['运行确认','Run delay']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.1'],['NC','I0.2']],['OUT','Q0.0']],[[['NO','Q0.0']]],
+      [[['NO','Q0.0']],['TON','T0',3000]],[[['NO','T0']],['OUT','Q0.1']],[[['NC','Q0.0']],['OUT','Q0.2']]],[[0,1]])},
+  traffic:{name:['交通灯','Traffic light'],scene:'traffic',modes:['push','push'],colors:['#ff4d4d','#39d98a','#ffcc33'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'M0.0':['运行中','Running'],'T0':['红灯时间','Red time'],'T1':['绿灯时间','Green time'],'T2':['黄灯时间','Yellow time'],'Q0.0':['红灯','Red'],'Q0.1':['绿灯','Green'],'Q0.2':['黄灯','Yellow']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.1']],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0'],['NC','T2']],['TON','T0',5000]],[[['NO','T0']],['TON','T1',4000]],[[['NO','T1']],['TON','T2',2000]],
+      [[['NO','M0.0'],['NC','T0']],['OUT','Q0.0']],[[['NO','T0'],['NC','T1']],['OUT','Q0.1']],[[['NO','T1']],['OUT','Q0.2']]],[[0,1]])},
+  counter:{name:['装箱计数（传感器）','Box counter (sensor)'],scene:'conveyor',sensors:{2:{kind:'photo'}},modes:['push','push','sensor','push'],colors:['#39d98a','#f5b544'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'I0.2':['传感器','Sensor'],'I0.3':['换箱','New box'],'Q0.0':['传送带','Conveyor'],'Q0.1':['箱满','Box full'],'C0':['瓶数','Bottles']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.1'],['NC','C0']],['OUT','Q0.0']],[[['NO','Q0.0']]],
+      [[['NO','Q0.0'],['NO','I0.2']],['CTU','C0',5]],[[['NO','I0.3']],'R'],[[['NO','C0']],['OUT','Q0.1']]],[[0,1]])},
+  mixer:{name:['搅拌机（课堂练习）','Mixer (class exercise)'],scene:'tank',sensors:{5:{kind:'level'},6:{kind:'level'}},modes:['push','toggle','toggle','toggle','push','sensor','sensor'],
+    colors:['#39d98a','#4da3ff','#b07cff','#ffcc33','#ff9f43','#39d98a'],
+    sym:{'I0.0':['启动按钮','Start'],'I0.4':['停止开关','Stop'],'M0.0':['流程运行','Cycle on'],
+      'Q0.1':['泵1 原料1','Pump 1'],'Q0.2':['泵2 原料2','Pump 2'],'Q0.3':['泵3 排出','Pump 3'],'Q0.4':['排放阀','Drain valve'],'Q0.5':['搅拌电机','Mixer motor'],
+      'T0':['泵1 5秒','Pump 1 5 s'],'T1':['泵2 3秒','Pump 2 3 s'],'T2':['搅拌30分','Mix 30 min'],'T3':['泵3 8秒','Pump 3 8 s']},
+    g:()=>{const g=grid([
+      [[['NO','I0.0'],['NC','I0.4'],['NC','T3']],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0']],['TON','T0',5000]],[[['NO','M0.0'],['NC','T0']],['OUT','Q0.1']],
+      [[['NO','T0']],['TON','T1',3000]],[[['NO','T0'],['NC','T1']],['OUT','Q0.2']],
+      [[['NO','T1']],['TON','T2',1800000]],[[['NO','T1'],['NC','T2']],['OUT','Q0.5']],
+      [[['NO','T2']],['TON','T3',8000]],[[['NO','T2'],['NC','T3']],['OUT','Q0.4']]],[[0,1],[9,7]]);
+      g.cells[key(10,OC)]={t:'OUT',a:'Q0.3'};return g;}},
+  level:{name:['水箱液位控制（模拟量）','Tank level control (analog)'],scene:'tank',sensors:{5:{kind:'level'},6:{kind:'level'}},analog:{0:{unit:'%'}},
+    modes:['push','toggle','toggle','toggle','push','sensor','sensor'],colors:['#39d98a','#4da3ff','#39d98a','#39d98a','#ff9f43','#39d98a','#ff6161','#ffcc33'],
+    sym:{'I0.0':['启动','Start'],'I0.4':['停止','Stop'],'I0.3':['排水开关','Drain switch'],'I0.5':['高液位','High level'],'I0.6':['低液位','Low level'],'M0.0':['系统运行','System on'],
+      'Q0.1':['进水泵','Fill pump'],'Q0.4':['排水阀','Drain valve'],'Q0.6':['高位报警','High alarm'],'Q0.7':['低位报警','Low alarm'],'AI0':['液位','Level']},
+    g:()=>{const g=grid([[[['NO','I0.0'],['NC','I0.4']],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0'],['LT','AI0',30],['LT','AI0',80]],['OUT','Q0.1']],[[]],
+      [[['NO','I0.3']],['OUT','Q0.4']],[[['NO','I0.5']],['OUT','Q0.6']],[[['NO','I0.6']],['OUT','Q0.7']]],[[0,1],[2,1],[2,2]]);
+      g.cells[key(3,1)]={t:'NO',a:'Q0.1'};return g;}},
+  rto:{name:['定时器 IN + R 复位','Timer with IN + R reset'],modes:['toggle','push'],colors:['#39d98a'],
+    sym:{'I0.0':['计时开关','Run switch'],'I0.1':['复位按钮','Reset'],'T0':['累计 10 秒','Total 10 s'],'Q0.0':['到时灯','Done lamp']},
+    g:()=>grid([[[['NO','I0.0']],['TONR','T0',10000]],[[['NO','I0.1']],'R'],[[['NO','T0']],['OUT','Q0.0']]])},
+  flasher:{name:['闪烁灯','Flashing light'],modes:['push','push'],colors:['#ff9f43','#4da3ff'],
+    sym:{'I0.0':['开','On'],'I0.1':['关','Off'],'M0.0':['使能','Enable'],'T0':['亮','On time'],'T1':['灭','Off time'],'Q0.0':['灯 A','Lamp A'],'Q0.1':['灯 B','Lamp B']},
+    g:()=>grid([[[['P','I0.0']],['SET','M0.0']],[[['NO','I0.1']],['RST','M0.0']],
+      [[['NO','M0.0'],['NC','T1']],['TON','T0',500]],[[['NO','T0']],['TON','T1',500]],
+      [[['NO','M0.0'],['NC','T0']],['OUT','Q0.0']],[[['NO','T0']],['OUT','Q0.1']]])},
+};
+function exampleProject(k){const e=EX[k],i=li(),sy={};for(const a in e.sym)sy[a]=e.sym[a][i];
+  const sensors=[...Array(8)].map((_,j)=>({kind:'photo',auto:false,period:2000,on:300,...((e.sensors||{})[j]||{})}));
+  const analog=[...Array(4)].map((_,j)=>({unit:'%',value:0,...((e.analog||{})[j]||{})}));
+  return {ex:k,symbols:sy,inputModes:e.modes,outputColors:e.colors,scene:e.scene||'none',sensors,analog,...e.g()};}
+function relabel(f,t){const e=EX[S.proj.ex];if(!e)return;for(const a in e.sym)if(S.proj.symbols[a]===e.sym[a][f])S.proj.symbols[a]=e.sym[a][t];}
+function normalize(p){p.cells=p.cells||{};p.links=p.links||{};p.symbols=p.symbols||{};
+  p.inputModes=[...Array(8)].map((_,i)=>['push','sensor'].includes((p.inputModes||[])[i])?p.inputModes[i]:'toggle');
+  p.sensors=[...Array(8)].map((_,i)=>({kind:'photo',auto:false,period:2000,on:300,...((p.sensors||[])[i]||{})}));
+  p.analog=[...Array(4)].map((_,i)=>({unit:'%',value:0,...((p.analog||[])[i]||{})}));
+  p.scene=SCENES[p.scene]?p.scene:'none';
+  p.outputColors=[...Array(8)].map((_,i)=>(p.outputColors||[])[i]||'#39d98a');return p;}
+function fitRows(){let m=-1;for(const k in cells())m=Math.max(m,unkey(k)[0]);for(const k in links())m=Math.max(m,unkey(k)[0]+1);S.proj.rows=Math.max(MINROWS,m+2);}
+function load(p){S.proj=normalize(JSON.parse(JSON.stringify(p)));fitRows();S.sel=null;S.selIO=null;S.inputs.fill(false);resetMem();save();buildIO();renderProps();ui();}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S.proj));}catch(e){}}
+function commit(){fitRows();save();S.dirty=true;renderProps();buildIO();}
+
+/* ========== 图标 ========== */
+function icon(t){
+  const bars='<line x1="15" y1="3" x2="15" y2="21" stroke-width="2.6"/><line x1="25" y1="3" x2="25" y2="21" stroke-width="2.6"/><line x1="0" y1="12" x2="15" y2="12"/><line x1="25" y1="12" x2="40" y2="12"/>';
+  const coil=l=>`<line x1="0" y1="12" x2="12" y2="12"/><line x1="28" y1="12" x2="40" y2="12"/><path d="M15 3Q9 12 15 21" fill="none"/><path d="M25 3Q31 12 25 21" fill="none"/>${l?`<text x="20" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" stroke="none" font-family="monospace">${l}</text>`:''}`;
+  const box=l=>`<line x1="0" y1="12" x2="5" y2="12"/><rect x="5" y="3" width="30" height="18" rx="3" fill="none"/><line x1="35" y1="12" x2="40" y2="12"/><text x="20" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" stroke="none" font-family="monospace">${l}</text>`;
+  const box2=l=>`<line x1="0" y1="12" x2="8" y2="12"/><rect x="8" y="4" width="24" height="16" rx="3" fill="none"/><line x1="32" y1="12" x2="40" y2="12"/><text x="20" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="monospace">${l}</text>`;
+  const m={NO:bars,NC:bars+'<line x1="17" y1="19" x2="23" y2="5"/>',P:bars+'<text x="20" y="15.5" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="monospace">P</text>',
+    W:'<line x1="0" y1="12" x2="40" y2="12" stroke-width="2.4"/>',V:'<line x1="2" y1="6" x2="26" y2="6"/><line x1="26" y1="6" x2="26" y2="20" stroke-width="2.6"/><line x1="12" y1="20" x2="26" y2="20"/><circle cx="26" cy="6" r="2" fill="currentColor"/>',
+    GT:box2('>'),LT:box2('<'),EQ:box2('='),OUT:coil(''),SET:coil('S'),RST:coil('R'),TON:box('TON'),TONR:box('TONR'),CTU:box('CTU'),RES:box('RES')};
+  return `<svg viewBox="0 0 40 24" stroke="currentColor" stroke-width="2" stroke-linecap="round">${m[t]}</svg>`;
+}
+function buildToolbox(){
+  const grp=[['c',['NO','NC','P']],['m',CMP],['k',['W','V']],['o',OUTS]];
+  $('toolbox').innerHTML=`<h2>${T('toolbox')}</h2>`+grp.map(([g,ts])=>`<div class="tgrp-wrap"><h3>${T('g')[g]}</h3><div class="tgrp"><div class="tools">${ts.map(t=>`<div class="tool" data-tool="${t}">${icon(t)}<span>${T('tools')[t]}</span></div>`).join('')}</div></div></div>`).join('');
+}
+
+/* ========== 画布渲染 ========== */
+function elSVG(k,el){
+  const [r,c]=unkey(k),x=xOf(c),y=yOf(r),live=S.running&&S.P[r];
+  const pl=live&&S.P[r][c],pr=live&&S.P[r][c+1],w=c===OC?OCW:CW;
+  let s=`<g class="el" data-cell="${k}"><rect class="hit" x="${x+2}" y="${y-RH/2+2}" width="${w-4}" height="${RH-4}" rx="6"/>`;
+  if(el.t==='W'){s+=L(x,y,x+CW/2,y,pl?ON:OFF)+L(x+CW/2,y,x+CW,y,pr?ON:OFF);}
+  else if(CMP.includes(el.t)){
+    const cl=live&&S.cond[k],a=x+16,b=x+CW-16,sc=cl?ON:SYM;
+    s+=L(x,y,a,y,pl?ON:OFF)+L(b,y,x+CW,y,pr?ON:OFF);
+    s+=`<rect x="${a}" y="${y-13}" width="${b-a}" height="26" rx="5" fill="${cl?'rgba(57,217,138,.15)':'#18212b'}" stroke="${cl?ON:'#5d6c80'}" stroke-width="1.5"/>`;
+    s+=`<text x="${x+CW/2}" y="${y+4.5}" class="tx" fill="${sc}" style="font-size:12px">${OPS[el.t]} ${esc(+el.v||0)}</text>`;
+    s+=`<text x="${x+CW/2}" y="${y-21}" class="ad">${esc(el.a)}</text>`;
+    const nv=S.running?`= ${Math.round(getNum(el.a)*10)/10}`:sym(el.a);
+    if(nv)s+=`<text x="${x+CW/2}" y="${y+31}" class="sy">${esc(trunc(String(nv),LANG==='zh'?6:11))}</text>`;
+  }
+  else if(CONTACTS.includes(el.t)){
+    const cl=live&&S.cond[k],sc=cl?ON:SYM,a=x+CW/2-12,b=x+CW/2+12;
+    s+=L(x,y,a,y,pl?ON:OFF)+L(b,y,x+CW,y,pr?ON:OFF);
+    if(cl)s+=`<rect x="${a+1}" y="${y-12}" width="22" height="24" fill="${ON}" opacity=".18"/>`;
+    s+=L(a,y-13,a,y+13,sc,3)+L(b,y-13,b,y+13,sc,3);
+    if(el.t==='NC')s+=L(a+5,y+11,b-5,y-11,sc,2);
+    if(el.t==='P')s+=`<text x="${x+CW/2}" y="${y+4.5}" class="tx" fill="${sc}">P</text>`;
+    s+=`<text x="${x+CW/2}" y="${y-21}" class="ad">${esc(el.a)}</text>`;
+    if(sym(el.a))s+=`<text x="${x+CW/2}" y="${y+31}" class="sy">${esc(trunc(sym(el.a),LANG==='zh'?6:11))}</text>`;
+  }else{
+    const p=live&&S.P[r][OC],cx=x+OCW/2;
+    if(el.t==='TON'||el.t==='TONR'||el.t==='CTU'){
+      const a=parseAddr(el.a),isT=el.t!=='CTU',ob=a&&a.area===(isT?'T':'C')?(isT?S.T:S.C)[a.idx]:null,pre=+el.p||0;
+      const cur=isT?(ob?.acc||0):(ob?.cv||0),done=live&&ob?.done,bx=x+12,bw=OCW-22,pin=hasRpin(r),ratio=pre?Math.min(1,cur/pre):0;
+      const val=isT?(cur/1000).toFixed(1)+' / '+(pre/1000).toFixed(1)+'s':cur+' / '+pre;
+      if(pin){const y2=yOf(r+1),rp=live&&S.P[r+1]?.[OC];
+        s+=L(x,y,bx,y,p?ON:OFF)+L(x,y2,bx,y2,rp?ON:OFF)+L(bx+bw,y,x+OCW,y,done?ON:OFF);
+        s+=`<rect x="${bx}" y="${y-27}" width="${bw}" height="${y2-y+42}" rx="5" fill="#18212b" stroke="${p?ON:'#5d6c80'}" stroke-width="1.5"/>`;
+        s+=`<text x="${bx+7}" y="${y-12}" class="tx" fill="#dbe3ec" style="text-anchor:start">${el.t}</text><text x="${bx+bw-7}" y="${y-12}" class="ad" style="text-anchor:end">${esc(el.a)}</text>`;
+        s+=`<text x="${bx+5}" y="${y+4}" class="tx" fill="${p?ON:'#8796a8'}" style="text-anchor:start;font-size:10px">${isT?'IN':'CU'}</text><text x="${bx+bw-5}" y="${y+4}" class="tx" fill="${done?ON:'#8796a8'}" style="text-anchor:end;font-size:10px">Q</text>`;
+        s+=`<text x="${bx+7}" y="${y+21}" class="bv">${val}</text>`;
+        s+=`<rect x="${bx+7}" y="${y+27}" width="${bw-14}" height="4" rx="2" fill="#26313d"/><rect x="${bx+7}" y="${y+27}" width="${(bw-14)*ratio}" height="4" rx="2" fill="${done?ON:'#f5b544'}"/>`;
+        if(sym(el.a))s+=`<text x="${bx+bw/2}" y="${y+46}" class="sy">${esc(trunc(sym(el.a),12))}</text>`;
+        s+=`<text x="${bx+5}" y="${y2+4}" class="tx" fill="${rp?'#ff9f43':'#8796a8'}" style="text-anchor:start;font-size:10px">R</text>`;
+        if(rp)s+=`<text x="${bx+bw-6}" y="${y2+4}" class="tx" fill="#ff9f43" style="text-anchor:end;font-size:9px">RESET</text>`;
+      }else{
+        s+=L(x,y,bx,y,p?ON:OFF)+L(bx+bw,y,x+OCW,y,done?ON:OFF);
+        s+=`<rect x="${bx}" y="${y-27}" width="${bw}" height="54" rx="5" fill="#18212b" stroke="${p?ON:'#5d6c80'}" stroke-width="1.5"/>`;
+        s+=`<text x="${bx+7}" y="${y-12}" class="tx" fill="#dbe3ec" style="text-anchor:start">${el.t}</text><text x="${bx+bw-7}" y="${y-12}" class="ad" style="text-anchor:end">${esc(el.a)}</text>`;
+        s+=`<text x="${bx+7}" y="${y+5}" class="bv">${val}</text>`;
+        s+=`<rect x="${bx+7}" y="${y+11}" width="${bw-14}" height="4" rx="2" fill="#26313d"/><rect x="${bx+7}" y="${y+11}" width="${(bw-14)*ratio}" height="4" rx="2" fill="${done?ON:'#f5b544'}"/>`;
+        if(sym(el.a))s+=`<text x="${cx}" y="${y+24}" class="sy">${esc(trunc(sym(el.a),12))}</text>`;
+      }
+    }else{
+      const sc=p?ON:SYM,l={SET:'S',RST:'R',RES:'R'}[el.t]||'';
+      s+=L(x,y,cx-14,y,p?ON:OFF)+L(cx+14,y,x+OCW,y,OFF);
+      if(p)s+=`<circle cx="${cx}" cy="${y}" r="13" fill="${ON}" opacity=".18"/>`;
+      s+=`<path d="M${cx-8} ${y-14}Q${cx-19} ${y} ${cx-8} ${y+14}" stroke="${sc}" fill="none" stroke-width="2.5"/><path d="M${cx+8} ${y-14}Q${cx+19} ${y} ${cx+8} ${y+14}" stroke="${sc}" fill="none" stroke-width="2.5"/>`;
+      if(l)s+=`<text x="${cx}" y="${y+4.5}" class="tx" fill="${sc}">${l}</text>`;
+      s+=`<text x="${cx}" y="${y-21}" class="ad">${esc(el.a)}</text>`;
+      if(sym(el.a))s+=`<text x="${cx}" y="${y+31}" class="sy">${esc(trunc(sym(el.a),12))}</text>`;
+    }
+  }
+  return s+'</g>';
+}
+function render(){
+  const rows=S.proj.rows,W=RR+16,H=Y0*2+rows*RH,live=S.running;
+  let s=`<svg id="lad" width="${Math.round(W*S.scale)}" height="${Math.round(H*S.scale)}" viewBox="0 0 ${W} ${H}">`;
+  for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++)
+    s+=`<rect class="slot${c===OC?' oc':''}" x="${xOf(c)+3}" y="${Y0+r*RH+3}" width="${(c===OC?OCW:CW)-6}" height="${RH-6}" rx="6"/>`;
+  if(S.hover){const {r,c,ok}=S.hover;s+=`<rect class="${ok?'hov':'bad'}" x="${xOf(c)+3}" y="${Y0+r*RH+3}" width="${(c===OC?OCW:CW)-6}" height="${RH-6}" rx="6"/>`;}
+  s+=L(X0,Y0,X0,H-Y0,live?ON:OFF,4)+L(RR,Y0,RR,H-Y0,OFF,4);
+  for(const k in links()){const [r,b]=unkey(k),x=xOf(b),p=live&&S.P[r]?.[b];
+    s+=`<g class="lk" data-link="${k}"><line class="lkh" x1="${x}" y1="${yOf(r)}" x2="${x}" y2="${yOf(r+1)}" stroke="transparent" stroke-width="14"/>${L(x,yOf(r),x,yOf(r+1),p?ON:OFF,2.5)}<circle cx="${x}" cy="${yOf(r)}" r="3" fill="${p?ON:OFF}"/><circle cx="${x}" cy="${yOf(r+1)}" r="3" fill="${p?ON:OFF}"/></g>`;}
+  for(const k in cells())s+=elSVG(k,cells()[k]);
+  if(S.sel&&cells()[S.sel]){const [r,c]=unkey(S.sel);s+=`<rect class="selr" x="${xOf(c)+3}" y="${Y0+r*RH+3}" width="${(c===OC?OCW:CW)-6}" height="${RH-6}" rx="6" pointer-events="none"/>`;}
+  $('canvas').innerHTML=s+'</svg>';
+}
+function paintIO(){
+  if(!S.running)refreshInputs();
+  document.querySelectorAll('#inputs .card').forEach(e=>e.classList.toggle('on',!!S.inEff[+e.dataset.i]));
+  document.querySelectorAll('#analog .card').forEach(e=>{const j=+e.dataset.ai,v=e.querySelector('.val'),r=e.querySelector('input');
+    v.textContent=`${Math.round(S.ai[j]*10)/10} ${S.proj.analog[j].unit||''}`;if(r.disabled||document.activeElement!==r)r.value=S.ai[j];});
+  document.querySelectorAll('#outputs .card').forEach(e=>e.classList.toggle('on',S.mem.Q[+e.dataset.q]));
+}
+function fit(){const w=$('canvas').clientWidth-4,W=RR+16;const sc=Math.max(.7,Math.min(1.4,w/W));if(Math.abs(sc-S.scale)>.01){S.scale=sc;S.dirty=true;}}
+new ResizeObserver(fit).observe($('canvas'));
+function frame(){if(S.dirty){S.dirty=false;render();paintIO();renderScene();}requestAnimationFrame(frame);}
+
+/* ========== 放置逻辑 ========== */
+const linkTouch=(r,b)=>!!(links()[key(r-1,b)]||links()[key(r,b)]);
+function usedAddrs(contactsOnly){const u=new Set();for(const k in cells()){const el=cells()[k];if(!el.a)continue;
+  if(contactsOnly?LOGIC.includes(el.t):OUTS.includes(el.t))u.add(el.a);}return u;}
+function nextFree(area,contactsOnly){const u=usedAddrs(contactsOnly);return ADDR[area].find(a=>!u.has(a))||ADDR[area][0];}
+function newEl(t){
+  if(CONTACTS.includes(t))return {t,a:nextFree('I',true)};
+  if(CMP.includes(t))return {t,a:'AI0',v:50};
+  if(t==='OUT'||t==='SET')return {t,a:nextFree('Q',false)};
+  if(t==='RST'){const s=Object.values(cells()).find(e=>e.t==='SET');return {t,a:s?s.a:'Q0.0'};}
+  if(t==='TON'||t==='TONR')return {t,a:nextFree('T',false),p:2000};
+  if(t==='CTU')return {t,a:nextFree('C',false),p:5};
+  if(t==='RES'){const s=Object.values(cells()).filter(e=>['CTU','TON','TONR'].includes(e.t)).pop();return {t,a:s?s.a:'C0'};}
+  return {t};
+}
+function targetOf(t,r,c){
+  if(t==='V')return {r,c:Math.min(c,OC-1),ok:true};
+  if(OUTS.includes(t))return {r,c:OC,ok:!isPinRow(r)};
+  return {r,c,ok:c<OC};
+}
+function autofill(r,c,isOut){
+  const cs=cells();
+  // 向左补导线，直到遇到元件 / 分支竖线 / 左母线
+  const filled=[];let hit=c===0;
+  for(let k=c-1;k>=0;k--){if(linkTouch(r,k+1)||cs[key(r,k)]){hit=true;break;}filled.push(k);if(k===0)hit=true;}
+  const leftHasSomething=filled.length<c;
+  if(!isOut||leftHasSomething)filled.forEach(k=>cs[key(r,k)]={t:'W'});
+  // 触点：向右补导线，直到遇到元件或竖线
+  if(!isOut){const fr=[];let found=false;
+    for(let k=c+1;k<=OC;k++){if(linkTouch(r,k)||cs[key(r,k)]||(k===OC&&isPinRow(r))){found=true;break;}fr.push(k);}
+    if(found)fr.forEach(k=>{if(k<OC)cs[key(r,k)]={t:'W'};});}
+}
+function place(r,c,el){
+  const tg=targetOf(el.t,r,c);
+  if(!tg.ok){toast(OUTS.includes(el.t)?T('tPin'):T('tOut'));return false;}
+  if(el.t==='V'){const k=key(r,tg.c+1);if(links()[k])delete links()[k];else links()[k]=true;return true;}
+  cells()[key(r,tg.c)]=el;autofill(r,tg.c,OUTS.includes(el.t));return true;
+}
+
+/* ========== 拖拽 / 点选（触屏 + 鼠标）========== */
+let D=null,ARM=null;
+function svgXY(e){const svg=$('lad');if(!svg)return null;const b=svg.getBoundingClientRect();return {x:(e.clientX-b.left)/S.scale,y:(e.clientY-b.top)/S.scale};}
+function cellAt(e){const p=svgXY(e);if(!p)return null;const {x,y}=p;
+  if(x<X0||x>RR||y<Y0||y>Y0+S.proj.rows*RH)return null;
+  return {r:Math.floor((y-Y0)/RH),c:x>=xOf(OC)?OC:Math.floor((x-X0)/CW)};}
+function linkAt(e){const p=svgXY(e);if(!p)return null;
+  for(const k in links()){const [r,b]=unkey(k);if(Math.abs(p.x-xOf(b))<10&&p.y>yOf(r)+8&&p.y<yOf(r+1)-8)return k;}return null;}
+function setArm(t){ARM=t;document.querySelectorAll('.tool').forEach(el=>el.classList.toggle('armed',el.dataset.tool===t));if(t)toast(T('tArm'));}
+function showGhost(x,y){if(D.ghost)return;D.ghost=document.createElement('div');D.ghost.className='ghost';
+  D.ghost.innerHTML=icon(D.type)+`<span>${T('tools')[D.type]}</span>`;document.body.appendChild(D.ghost);moveGhost(x,y);}
+function moveGhost(x,y){D.ghost.style.left=x+'px';D.ghost.style.top=y+'px';
+  const at=cellAt({clientX:x,clientY:y}),h=at?targetOf(D.type,at.r,at.c):null;
+  if(JSON.stringify(h)!==JSON.stringify(S.hover)){S.hover=h;S.dirty=true;}}
+function endDrag(){if(D){clearTimeout(D.lp);if(D.ghost)D.ghost.remove();}D=null;if(S.hover){S.hover=null;S.dirty=true;}}
+
+$('toolbox').addEventListener('pointerdown',e=>{const t=e.target.closest('.tool');if(!t)return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  D={tool:true,type:t.dataset.tool,sx:e.clientX,sy:e.clientY,active:false,touch:e.pointerType!=='mouse'};});
+$('canvas').addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  const touch=e.pointerType!=='mouse',lk=linkAt(e),at=cellAt(e);let k=at&&key(at.r,at.c),el=k&&cells()[k];
+  if(at&&!el&&at.c===OC&&isPinRow(at.r)){k=key(at.r-1,OC);el=cells()[k];}
+  if(lk&&!ARM){D={link:lk,sx:e.clientX,sy:e.clientY,touch};return;}
+  if(el&&!ARM){D={from:k,type:el.t,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,active:false,touch};
+    if(touch)D.lp=setTimeout(()=>{if(D&&D.from===k&&!D.active){D.active=true;navigator.vibrate?.(15);showGhost(D.lx,D.ly);}},350);
+    else e.preventDefault();return;}
+  D={blank:true,at,sx:e.clientX,sy:e.clientY,touch};
+});
+document.addEventListener('pointermove',e=>{
+  if(!D)return;D.lx=e.clientX;D.ly=e.clientY;
+  if(!D.active){
+    if(Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<(D.touch?10:5))return;
+    if(D.tool&&D.touch){const tb=$('toolbox'),dx=Math.abs(e.clientX-D.sx),dy=Math.abs(e.clientY-D.sy);
+      const strip=getComputedStyle(tb).display==='flex';   // 竖屏/手机：横向工具条；横屏：竖向侧栏
+      if(strip?(tb.scrollWidth>tb.clientWidth+8&&dx>dy):(tb.scrollHeight>tb.clientHeight+8&&dy>dx)){endDrag();return;}}
+    if(D.tool||(D.from&&!D.touch)){D.active=true;showGhost(e.clientX,e.clientY);}
+    else{endDrag();return;}            // 手指在画布上移动 = 滚动画布
+  }
+  moveGhost(e.clientX,e.clientY);
+});
+document.addEventListener('pointerup',e=>{
+  if(!D)return;const d=D;
+  if(!d.active){endDrag();
+    if(d.tool){setArm(ARM===d.type?null:d.type);return;}
+    if(d.link){delete links()[d.link];commit();return;}
+    if(d.from){S.sel=d.from;S.selIO=null;renderProps();S.dirty=true;return;}
+    if(d.blank){if(ARM&&d.at){const t=ARM;setArm(null);if(place(d.at.r,d.at.c,newEl(t)))commit();}
+      else if(ARM&&!d.at){setArm(null);}
+      else{S.sel=null;S.selIO=null;renderProps();}}
+    return;}
+  const at=cellAt(e);endDrag();
+  if(d.from){const el=cells()[d.from];if(!el)return;
+    if(!at){delete cells()[d.from];if(S.sel===d.from)S.sel=null;}
+    else{const tg=targetOf(el.t,at.r,at.c);
+      if(key(tg.r,tg.c)!==d.from){delete cells()[d.from];if(!place(at.r,at.c,el))cells()[d.from]=el;}}
+    commit();}
+  else if(at){setArm(null);if(place(at.r,at.c,newEl(d.type)))commit();}
+});
+document.addEventListener('pointercancel',endDrag);
+window.addEventListener('blur',endDrag);
+// 只有真正在拖动时才阻止页面滚动
+document.addEventListener('touchmove',e=>{if(D&&D.active)e.preventDefault();},{passive:false});
+$('canvas').addEventListener('contextmenu',e=>e.preventDefault());
+$('toolbox').addEventListener('contextmenu',e=>e.preventDefault());
+$('sheetClose').onclick=()=>{S.sel=null;S.selIO=null;renderProps();};
+
+/* ========== 属性面板 ========== */
+function addrSelect(areas,cur){
+  const all=areas.flatMap(a=>ADDR[a]);let h=`<select id="pAddr">`;if(!all.includes(cur))h+=`<option>${esc(cur)}</option>`;
+  for(const ar of areas){h+=`<optgroup label="${esc(T('areas')[ar])}">`+ADDR[ar].map(a=>`<option value="${a}"${a===cur?' selected':''}>${a}${sym(a)?'  '+esc(sym(a)):''}</option>`).join('')+'</optgroup>';}
+  return h+'</select>';
+}
+function renderProps(){
+  if(S.selIO){renderIOProps();return;}
+  const el=S.sel&&cells()[S.sel];
+  $('sheet').classList.toggle('show',!!el);if(!el){$('props').innerHTML='';S.dirty=true;return;}
+  let h=`<div class="ptitle">${icon(el.t)}<span>${T('tools')[el.t]}</span></div>`;
+  if(el.t!=='W'){
+    const isC=CONTACTS.includes(el.t),isM=CMP.includes(el.t);
+    if(isC||isM){const set=isC?CONTACTS:CMP;h+=`<label>${T('kind')}<div class="seg">${set.map(t=>`<button data-ctype="${t}" class="${t===el.t?'on':''}">${T('tools')[t]}</button>`).join('')}</div></label>`;}
+    else h+=`<label>${T('otype')}<select id="pType">${OUTS.map(t=>`<option value="${t}"${t===el.t?' selected':''}>${T('tools')[t]}</option>`).join('')}</select></label>`;
+    h+=`<label>${T('addr')}${addrSelect(isC?['I','Q','M','T','C']:isM?['AI','T','C']:OUT_AREAS[el.t],el.a)}</label>`;
+    if(isM)h+=`<label>${T('cmpVal')}<input type="number" id="pCmp" step="1" value="${+el.v||0}"></label>`;
+    h+=`<label>${T('name')}<input type="text" id="pName" value="${esc(sym(el.a))}"></label>`;
+    if(el.t==='TON'||el.t==='TONR')h+=`<label>${T('sec')}<input type="number" id="pPre" min="0.1" step="0.1" value="${(+el.p||0)/1000}"></label>`;
+    if(el.t==='CTU')h+=`<label>${T('cnt')}<input type="number" id="pPre" min="1" step="1" value="${+el.p||0}"></label>`;
+    const a=parseAddr(el.a);
+    if(['TON','TONR','CTU','RES'].includes(el.t)&&a&&(a.area==='T'||a.area==='C'))h+=`<div class="note">${T('resHint')}</div><button class="btn full" data-resnow="${el.a}">${T('resetNow')} ${esc(el.a)}</button>`;
+    if(isC&&a?.area==='I')h+=`<button class="btn full" data-openio="${el.a}">${T('openIO')}</button>`;
+  }
+  h+=`<button class="btn danger full" id="pDel">${T('del')}</button>`;
+  $('props').innerHTML=h;S.dirty=true;
+}
+function renderIOProps(){
+  const a=S.selIO,p=parseAddr(a);$('sheet').classList.add('show');
+  let h='';
+  if(p.area==='I'){const i=p.idx,m=S.proj.inputModes[i],sn=S.proj.sensors[i];
+    h+=`<div class="ptitle"><span style="font-family:var(--mono);color:var(--accent)">${a}</span><span>${T('inSet')}</span></div>`;
+    if(drivenI().includes(i))h+=`<div class="note">${T('drvNote')}</div>`;
+    h+=`<label>${T('name')}<input type="text" id="pName" value="${esc(sym(a))}"></label>`;
+    h+=`<label>${T('inMode')}<div class="seg">${['push','toggle','sensor'].map(k=>`<button data-imode="${k}" class="${k===m?'on':''}">${T(k)}</button>`).join('')}</div></label>`;
+    if(m==='sensor'){
+      h+=`<label>${T('sensor')}<select id="pSensor">${Object.entries(T('sk')).map(([k,v])=>`<option value="${k}"${k===sn.kind?' selected':''}>${v}</option>`).join('')}</select></label>`;
+      h+=`<label>${T('trig')}<div class="seg"><button data-strig="manual" class="${sn.auto?'':'on'}">${T('manual')}</button><button data-strig="auto" class="${sn.auto?'on':''}">${T('auto')}</button></div></label>`;
+      if(sn.auto)h+=`<label>${T('period')}<input type="number" id="pPeriod" min="0.2" step="0.1" value="${sn.period/1000}"></label><label>${T('onTime')}<input type="number" id="pOnT" min="0.05" step="0.05" value="${sn.on/1000}"></label>`;
+    }
+  }else{const j=p.idx,an=S.proj.analog[j];
+    h+=`<div class="ptitle"><span style="font-family:var(--mono);color:#4da3ff">${a}</span><span>${T('aiSet')}</span></div>`;
+    if(drivenAI().includes(j))h+=`<div class="note">${T('drvNote')}</div>`;
+    h+=`<label>${T('name')}<input type="text" id="pName" value="${esc(sym(a))}"></label>`;
+    h+=`<label>${T('unit')}<input type="text" id="pUnit" value="${esc(an.unit)}"></label>`;
+  }
+  $('props').innerHTML=h;S.dirty=true;
+}
+const curEl=()=>S.sel&&cells()[S.sel];
+function openIO(a){S.selIO=a;S.sel=null;renderProps();}
+$('props').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.openio){openIO(b.dataset.openio);return;}
+  if(b.dataset.resnow){const a=parseAddr(b.dataset.resnow);if(a.area==='T')Object.assign(S.T[a.idx],{acc:0,done:false});else Object.assign(S.C[a.idx],{cv:0,done:false});S.dirty=true;return;}
+  if(S.selIO){const i=parseAddr(S.selIO).idx;
+    if(b.dataset.imode){S.proj.inputModes[i]=b.dataset.imode;S.inputs[i]=false;save();buildIO();renderProps();}
+    else if(b.dataset.strig){S.proj.sensors[i].auto=b.dataset.strig==='auto';save();buildIO();renderProps();}
+    return;}
+  const el=curEl();if(!el)return;
+  if(b.id==='pDel'){delete cells()[S.sel];S.sel=null;commit();}
+  else if(b.dataset.ctype){el.t=b.dataset.ctype;commit();}});
+$('props').addEventListener('change',e=>{const t=e.target;
+  if(S.selIO){const p=parseAddr(S.selIO);
+    if(t.id==='pSensor')S.proj.sensors[p.idx].kind=t.value;
+    else if(t.id==='pPeriod')S.proj.sensors[p.idx].period=Math.max(200,Math.round(+t.value*1000));
+    else if(t.id==='pOnT')S.proj.sensors[p.idx].on=Math.max(50,Math.round(+t.value*1000));
+    save();buildIO();S.dirty=true;return;}
+  const el=curEl();if(!el)return;
+  if(t.id==='pAddr'){el.a=t.value;commit();}
+  else if(t.id==='pType'){el.t=t.value;const ar=OUT_AREAS[el.t],a=parseAddr(el.a);if(!a||!ar.includes(a.area))el.a=ADDR[ar[0]][0];
+    if((el.t==='TON'||el.t==='TONR')&&!(el.p>=100))el.p=2000;if(el.t==='CTU'&&!(el.p>=1&&el.p<1000))el.p=5;commit();}
+  else if(t.id==='pPre'){const v=+t.value;el.p=el.t!=='CTU'?Math.max(100,Math.round(v*1000)):Math.max(1,Math.round(v));save();S.dirty=true;}
+  else if(t.id==='pCmp'){el.v=+t.value||0;save();S.dirty=true;}
+  else if(t.id==='pName'){buildIO();renderProps();}});
+$('props').addEventListener('input',e=>{const t=e.target,a=S.selIO||curEl()?.a;if(!a)return;
+  if(t.id==='pName'){S.proj.symbols[a]=t.value.trim();save();S.dirty=true;}
+  else if(t.id==='pUnit'){S.proj.analog[parseAddr(a).idx].unit=t.value.trim();save();S.dirty=true;}});
+
+/* ========== I/O ========== */
+function buildIO(){
+  const u=new Set();for(const k in cells())if(cells()[k].a)u.add(cells()[k].a);
+  const dI=drivenI(),dA=drivenAI();
+  const showI=ADDR.I.filter((a,i)=>u.has(a)||sym(a)||dI.includes(i)),showQ=ADDR.Q.filter(a=>u.has(a)||sym(a));
+  const showA=ADDR.AI.filter((a,j)=>u.has(a)||sym(a)||dA.includes(j));
+  const vis=(list,a)=>!list.length||list.includes(a);
+  const kindTxt=i=>{if(dI.includes(i))return T('drv');const m=S.proj.inputModes[i];if(m!=='sensor')return T(m);
+    const sn=S.proj.sensors[i];return T('sk')[sn.kind]+(sn.auto?' · '+T('auto'):'');};
+  const nm=(a,i)=>sym(a)||(dI.includes(i)?T('drvLbl')[i]:'')||T('noName');
+  $('inputs').innerHTML=ADDR.I.map((a,i)=>!vis(showI,a)?'':`<div class="card in${dI.includes(i)?' drv':''}" data-i="${i}"><div class="led"></div><div class="t"><div class="a">${a}</div><div class="n">${esc(nm(a,i))}</div><div class="k">${esc(kindTxt(i))}</div></div><button class="cfg" data-cfg="${a}" aria-label="settings">⋯</button></div>`).join('');
+  $('analog').innerHTML=showA.map(a=>{const j=+a.slice(2),dr=dA.includes(j);
+    return `<div class="card ai${dr?' drv':''}" data-ai="${j}"><div class="a">${a} · ${esc(sym(a)||(dr?T('drvLbl')[a]:'')||'')}</div><div class="val"></div><input type="range" min="0" max="100" step="1" value="${S.proj.analog[j].value}" data-air="${j}"${dr?' disabled':''}><button class="cfg" data-cfg="${a}" aria-label="settings">⋯</button></div>`;}).join('');
+  $('hAnalog').style.display=$('analog').style.display=showA.length?'':'none';
+  $('outputs').innerHTML=ADDR.Q.map((a,i)=>!vis(showQ,a)?'':`<div class="card out" data-q="${i}" style="--lc:${esc(S.proj.outputColors[i])}"><div class="lamp"></div><div class="t"><div class="a">${a}</div><div class="n">${esc(sym(a)||T('noName'))}</div></div></div>`).join('');
+  $('selScene').innerHTML=Object.entries(T('scenes')).map(([k,v])=>`<option value="${k}"${k===S.proj.scene?' selected':''}>${v}</option>`).join('');
+  $('sceneMap').innerHTML=T('sceneMap')[S.proj.scene]||'';
+  S.dirty=true;
+}
+$('selScene').onchange=e=>{S.proj.scene=e.target.value;S.scn=SCENES[S.proj.scene].init();S.drive={I:{},AI:{}};save();buildIO();S.dirty=true;};
+$('analog').addEventListener('input',e=>{const r=e.target.closest('[data-air]');if(!r)return;const j=+r.dataset.air;S.proj.analog[j].value=+r.value;refreshInputs();S.dirty=true;});
+$('analog').addEventListener('change',()=>save());
+document.querySelector('.io').addEventListener('click',e=>{const b=e.target.closest('.cfg');if(b)openIO(b.dataset.cfg);});
+const isHold=i=>S.proj.inputModes[i]!=='toggle';
+function press(i){S.inputs[i]=isHold(i)?true:!S.inputs[i];S.dirty=true;}
+function release(i){if(isHold(i)&&S.inputs[i]){S.inputs[i]=false;S.dirty=true;}}
+let IP=null;
+$('inputs').addEventListener('pointerdown',e=>{if(e.target.closest('.cfg'))return;const c=e.target.closest('.card.in');if(!c)return;const i=+c.dataset.i;
+  if(c.classList.contains('drv')&&S.running){toast(T('drvNote'));return;}
+  if(e.pointerType==='mouse')e.preventDefault();
+  IP={i,sx:e.clientX,sy:e.clientY,touch:e.pointerType!=='mouse'};
+  if(isHold(i)){S.inputs[i]=true;S.dirty=true;}});
+document.addEventListener('pointermove',e=>{if(IP&&IP.touch&&!isHold(IP.i)&&Math.hypot(e.clientX-IP.sx,e.clientY-IP.sy)>12)IP.moved=true;});
+document.addEventListener('pointerup',()=>{if(!IP)return;const {i,moved}=IP;IP=null;
+  if(isHold(i)){S.inputs[i]=false;}else if(!moved){S.inputs[i]=!S.inputs[i];}S.dirty=true;});
+document.addEventListener('pointercancel',()=>{if(!IP)return;if(isHold(IP.i))S.inputs[IP.i]=false;IP=null;S.dirty=true;});
+window.addEventListener('blur',()=>{if(IP&&isHold(IP.i))S.inputs[IP.i]=false;IP=null;S.dirty=true;});
+$('inputs').addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ========== 其他 ========== */
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);}
+function ui(){
+  document.documentElement.lang=LANG==='zh'?'zh-CN':'en';document.title=T('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{if(!el.dataset.armed)el.textContent=T(el.dataset.t);});
+  $('btnRun').textContent=S.running?T('stop'):T('run');$('btnRun').className='btn '+(S.running?'stop':'primary');
+  $('status').className='status'+(S.running?' run':'');$('status').querySelector('span').textContent=S.running?'RUN':'STOP';
+  $('selSpeed').title=T('speed');$('btnLang').textContent=T('lang');$('hint').innerHTML=T('hint');
+  const cur=S.proj?.ex||'';
+  $('selExample').innerHTML=`<option value="">${T('examples')}</option>`+Object.keys(EX).map(k=>`<option value="${k}"${k===cur?' selected':''}>${EX[k].name[li()]}</option>`).join('');
+  S.dirty=true;
+}
+$('btnRun').onclick=()=>S.running?stop():run();
+$('selSpeed').onchange=e=>{S.speed=+e.target.value;};
+$('selExample').onchange=e=>{if(e.target.value)load(exampleProject(e.target.value));};
+$('btnClear').onclick=e=>{const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent=T('sureClear');setTimeout(()=>{delete b.dataset.armed;b.textContent=T('clear');},2500);return;}
+  delete b.dataset.armed;load({cells:{},links:{},symbols:{}});};
+$('btnLang').onclick=()=>{const f=li();LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('plcsim.lang',LANG);}catch(e){}
+  relabel(f,li());save();ui();buildToolbox();setArm(null);buildIO();renderProps();};
+const held=new Set();
+document.addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
+  if(/^[0-7]$/.test(e.key)&&!e.repeat&&!held.has(e.key)){held.add(e.key);press(+e.key);}
+  else if((e.key==='Delete'||e.key==='Backspace')&&S.sel&&cells()[S.sel]){e.preventDefault();delete cells()[S.sel];S.sel=null;commit();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setArm(null);S.sel=null;S.selIO=null;renderProps();}});
+document.addEventListener('keyup',e=>{if(held.has(e.key)){held.delete(e.key);release(+e.key);}});
+
+/* ========== 启动 ========== */
+let saved=null;try{saved=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){}
+S.proj=normalize({});ui();buildToolbox();
+load(saved&&saved.cells?saved:exampleProject('motor'));
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
