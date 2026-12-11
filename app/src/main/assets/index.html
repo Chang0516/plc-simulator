@@ -186,11 +186,12 @@ const I18N={
   hint:'右侧 <b>现场动画</b> 会自动驱动传感器 · <b>⋯</b> 设置输入/传感器 · <b>点工具再点格子</b> 放置，或直接拖过去 · <b>点元件</b> 改属性 · <b>长按元件</b> 拖动移动，拖出画布删除 · <b>点竖线</b> 删除 · 键盘 0–7 操作输入',
   tOut:'触点只能放在左边的格子',tPin:'这一格是上面定时器/计数器的复位线 R，请把复位条件的触点放在这一行左边',tDrag:'按住拖到梯形图的格子里',tArm:'已选中，点一个格子放置（再点工具取消）',noName:'—',
   areas:{I:'输入 I',Q:'输出 Q',M:'中间位 M',T:'定时器 T（秒）',C:'计数器 C',AI:'模拟量 AI'},
-  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机'},
-  sceneMap:{tank:'泵1 <b>Q0.1</b> · 泵2 <b>Q0.2</b> · 泵3 <b>Q0.3</b> · 排放阀 <b>Q0.4</b> · 搅拌 <b>Q0.5</b><br>高液位 <b>I0.5</b>(≥90%) · 低液位 <b>I0.6</b>(≤5%) · 液位 <b>AI0</b>',
+  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉'},
+  sceneMap:{motor2:'正转 <b>Q0.0</b> · 反转 <b>Q0.1</b>（两个同时 ON 会显示短路）',door:'开门电机 <b>Q0.0</b> · 关门电机 <b>Q0.1</b><br>人体感应 <b>I0.0</b> · 开到位 <b>I0.1</b> · 关到位 <b>I0.2</b>（限位开关由门自动触发）',heater:'加热器 <b>Q0.0</b> · 风扇 <b>Q0.1</b> · 外部热源开关 <b>I0.2</b><br>温度 <b>AI1</b>（°C）',tank:'泵1 <b>Q0.1</b> · 泵2 <b>Q0.2</b> · 泵3 <b>Q0.3</b> · 排放阀 <b>Q0.4</b> · 搅拌 <b>Q0.5</b><br>高液位 <b>I0.5</b>(≥90%) · 低液位 <b>I0.6</b>(≤5%) · 液位 <b>AI0</b>',
     conveyor:'传送带 <b>Q0.0</b> · 箱满灯 <b>Q0.1</b><br>光电传感器 <b>I0.2</b>（瓶子经过自动 ON）· 换箱 <b>I0.3</b>',
     traffic:'红 <b>Q0.0</b> · 绿 <b>Q0.1</b> · 黄 <b>Q0.2</b>',motor:'电机 <b>Q0.0</b> · 过载 <b>I0.2</b>'},
-  drvLbl:{5:'高液位传感器',6:'低液位传感器',2:'光电传感器',AI0:'液位'},
+  drvLbl:{tank:{5:'高液位传感器',6:'低液位传感器',AI0:'液位'},conveyor:{2:'光电传感器'},door:{1:'开到位限位',2:'关到位限位'},heater:{AI1:'温度'}},
+  short:'短路！',fwd:'正转',rev:'反转',heat:'外部热源',person:'有人',
   inSet:'输入设置',aiSet:'模拟量设置',sensor:'传感器',sk:{photo:'光电',prox:'接近',limit:'限位',level:'液位',other:'其他'},
   trig:'触发方式',manual:'手动（按住）',auto:'自动脉冲',period:'周期（秒）',onTime:'每次 ON（秒）',
   drvNote:'这个输入由现场动画自动驱动，运行时不用手动操作。',drv:'现场驱动',unit:'单位',value:'数值',cmpVal:'比较值',openIO:'输入设置…',
@@ -204,11 +205,12 @@ const I18N={
   hint:'The <b>live scene</b> drives sensors automatically · <b>⋯</b> sets up an input/sensor · <b>tap a tool, then a cell</b> to place it, or drag it · <b>tap an element</b> to edit · <b>long-press an element</b> to move it, drag off the canvas to delete · <b>tap a vertical line</b> to remove it · keys 0–7 press inputs',
   tOut:'Contacts go in the left cells',tPin:'This cell is the R (reset) line of the timer/counter above; put the reset contacts on the left of this row',tDrag:'Hold and drag it onto the ladder grid',tArm:'Selected: tap a cell to place it (tap the tool again to cancel)',noName:'—',
   areas:{I:'Inputs I',Q:'Outputs Q',M:'Memory M',T:'Timers T (s)',C:'Counters C',AI:'Analog AI'},
-  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor'},
-  sceneMap:{tank:'Pump 1 <b>Q0.1</b> · Pump 2 <b>Q0.2</b> · Pump 3 <b>Q0.3</b> · Drain <b>Q0.4</b> · Mixer <b>Q0.5</b><br>High level <b>I0.5</b>(≥90%) · Low level <b>I0.6</b>(≤5%) · Level <b>AI0</b>',
+  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven'},
+  sceneMap:{motor2:'Forward <b>Q0.0</b> · Reverse <b>Q0.1</b> (both ON shows a short circuit)',door:'Open motor <b>Q0.0</b> · Close motor <b>Q0.1</b><br>Person sensor <b>I0.0</b> · Open limit <b>I0.1</b> · Closed limit <b>I0.2</b> (limits are driven by the door)',heater:'Heater <b>Q0.0</b> · Fan <b>Q0.1</b> · External heat switch <b>I0.2</b><br>Temperature <b>AI1</b> (°C)',tank:'Pump 1 <b>Q0.1</b> · Pump 2 <b>Q0.2</b> · Pump 3 <b>Q0.3</b> · Drain <b>Q0.4</b> · Mixer <b>Q0.5</b><br>High level <b>I0.5</b>(≥90%) · Low level <b>I0.6</b>(≤5%) · Level <b>AI0</b>',
     conveyor:'Conveyor <b>Q0.0</b> · Box-full lamp <b>Q0.1</b><br>Photo sensor <b>I0.2</b> (ON as a bottle passes) · New box <b>I0.3</b>',
     traffic:'Red <b>Q0.0</b> · Green <b>Q0.1</b> · Yellow <b>Q0.2</b>',motor:'Motor <b>Q0.0</b> · Overload <b>I0.2</b>'},
-  drvLbl:{5:'High level sensor',6:'Low level sensor',2:'Photo sensor',AI0:'Level'},
+  drvLbl:{tank:{5:'High level sensor',6:'Low level sensor',AI0:'Level'},conveyor:{2:'Photo sensor'},door:{1:'Open limit',2:'Closed limit'},heater:{AI1:'Temperature'}},
+  short:'SHORT!',fwd:'Forward',rev:'Reverse',heat:'External heat',person:'Person',
   inSet:'Input settings',aiSet:'Analog settings',sensor:'Sensor',sk:{photo:'Photoelectric',prox:'Proximity',limit:'Limit switch',level:'Level',other:'Other'},
   trig:'Trigger',manual:'Manual (hold)',auto:'Auto pulse',period:'Period (s)',onTime:'ON time (s)',
   drvNote:'This input is driven by the live scene; no need to press it while running.',drv:'Scene-driven',unit:'Unit',value:'Value',cmpVal:'Compare value',openIO:'Input settings…',
@@ -342,6 +344,44 @@ const SCENES={
       [[0,'#ff4d4d',28],[2,'#ffcc33',56],[1,'#39d98a',84]].forEach(([i,c,y])=>s+=`<circle cx="177" cy="${y}" r="11" fill="${lit(q[i],c)}"/><text x="200" y="${y+3}" font-size="8" fill="#f5b544" font-family="monospace">Q0.${i}</text>`);
       s+=`<g transform="translate(${st.car} 126)"><rect width="30" height="13" rx="4" fill="#4da3ff"/><circle cx="7" cy="14" r="3.5" fill="#0e1318"/><circle cx="23" cy="14" r="3.5" fill="#0e1318"/></g>`;
       return s;}},
+  motor2:{init:()=>({ang:0,spd:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000,tg=q[0]&&q[1]?0:q[0]?1:q[1]?-1:0;st.spd+=(tg-st.spd)*Math.min(1,s*1.5);st.ang=(st.ang+st.spd*720*s+360)%360;return {};},
+    draw(st){const q=S.mem.Q,sh=q[0]&&q[1];let s=`<circle cx="90" cy="84" r="52" fill="#141b23" stroke="${sh?'#ff6161':'#5d6c80'}" stroke-width="2"/><g transform="translate(90 84) rotate(${st.ang})">`;
+      for(let k=0;k<3;k++)s+=`<path transform="rotate(${k*120})" d="M0 0C10 -12 12 -38 0 -44C-12 -38 -10 -12 0 0Z" fill="${q[0]&&!sh?'#39d98a':q[1]&&!sh?'#4da3ff':'#4a5668'}" opacity=".9"/>`;
+      s+=`</g><circle cx="90" cy="84" r="6" fill="#9aa7b7"/>`;
+      s+=`<rect x="156" y="40" width="66" height="22" rx="5" fill="${lit(q[0],'#39d98a')}"/><text x="189" y="55" font-size="11" font-weight="700" text-anchor="middle" fill="${q[0]?'#0e1318':'#8796a8'}">⟳ ${T('fwd')}</text><text x="189" y="74" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      s+=`<rect x="156" y="86" width="66" height="22" rx="5" fill="${lit(q[1],'#4da3ff')}"/><text x="189" y="101" font-size="11" font-weight="700" text-anchor="middle" fill="${q[1]?'#0e1318':'#8796a8'}">⟲ ${T('rev')}</text><text x="189" y="120" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.1</text>`;
+      if(sh)s+=`<text x="189" y="146" font-size="13" font-weight="800" text-anchor="middle" fill="#ff6161">${T('short')}</text>`;
+      return s;}},
+  door:{init:()=>({pos:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;if(q[0]&&!q[1])st.pos+=40*s;if(q[1]&&!q[0])st.pos-=40*s;st.pos=clamp(st.pos,0,100);
+      return {I:{1:st.pos>=100,2:st.pos<=0}};},
+    draw(st){const q=S.mem.Q,o=st.pos/100,w=46*(1-o),pr=S.inEff[0];
+      let s=`<rect x="20" y="20" width="200" height="110" rx="4" fill="#10161d" stroke="#5d6c80" stroke-width="2"/><rect x="28" y="28" width="184" height="96" fill="#1d2a38"/>`;
+      if(pr)s+=`<g transform="translate(120 58)"><circle r="9" fill="#f5b544"/><rect x="-9" y="11" width="18" height="34" rx="7" fill="#f5b544"/></g>`;
+      s+=`<rect x="28" y="28" width="${46+w}" height="96" fill="#7aa7d6" opacity=".55" stroke="#9cc3ea"/><rect x="${212-46-w}" y="28" width="${46+w}" height="96" fill="#7aa7d6" opacity=".55" stroke="#9cc3ea"/>`;
+      s+=`<rect x="0" y="0" width="0" height="0"/>`;
+      const lim=(x,on,l)=>`<rect x="${x-8}" y="134" width="16" height="10" rx="2" fill="${lit(on,'#39d98a')}"/><text x="${x}" y="156" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">${l}</text>`;
+      s+=lim(40,st.pos>=100,'I0.1')+lim(200,st.pos<=0,'I0.2');
+      s+=`<circle cx="120" cy="12" r="6" fill="${lit(pr,'#f5b544')}"/><text x="132" y="15" font-size="8" fill="#f5b544" font-family="monospace">I0.0 ${T('person')}</text>`;
+      s+=`<text x="88" y="150" font-size="12" font-weight="700" text-anchor="middle" fill="${q[0]?'#39d98a':'#4a5668'}">◀▶</text><text x="88" y="162" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      s+=`<text x="152" y="150" font-size="12" font-weight="700" text-anchor="middle" fill="${q[1]?'#4da3ff':'#4a5668'}">▶◀</text><text x="152" y="162" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.1</text>`;
+      return s;}},
+  heater:{init:()=>({temp:25,ang:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000,ext=S.inEff[2];
+      st.temp+=((q[0]?4:0)+(ext?3:0)-(q[1]?5:0)-(st.temp-25)*0.04)*s;st.temp=clamp(st.temp,0,150);if(q[1])st.ang=(st.ang+720*s)%360;
+      return {AI:{1:Math.round(st.temp*10)/10}};},
+    draw(st){const q=S.mem.Q,t=st.temp,ext=S.inEff[2],y=v=>140-clamp(v,0,100)*1.1;
+      let s=`<rect x="14" y="26" width="120" height="118" rx="8" fill="#141b23" stroke="#5d6c80" stroke-width="2"/>`;
+      s+=`<path d="M28 124q8 -10 16 0t16 0t16 0t16 0t16 0t12 0" fill="none" stroke="${q[0]?'#ff6b3d':'#4a5668'}" stroke-width="4" stroke-linecap="round"/>`;
+      if(q[0])s+=`<path d="M28 124q8 -10 16 0t16 0t16 0t16 0t16 0t12 0" fill="none" stroke="#ffb27a" stroke-width="9" opacity=".25"/>`;
+      s+=`<text x="34" y="140" font-size="8" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      s+=`<g transform="translate(74 66) rotate(${st.ang})">`+[0,90,180,270].map(a=>`<ellipse transform="rotate(${a})" cx="0" cy="-12" rx="5" ry="11" fill="${q[1]?'#4da3ff':'#4a5668'}"/>`).join('')+`</g><circle cx="74" cy="66" r="4" fill="#9aa7b7"/><text x="92" y="44" font-size="8" fill="#f5b544" font-family="monospace">Q0.1</text>`;
+      s+=`<rect x="160" y="28" width="16" height="114" rx="8" fill="#1b242f" stroke="#5d6c80"/><rect x="163" y="${y(t)}" width="10" height="${140-y(t)}" rx="5" fill="${t>70?'#ff6161':t>55?'#f5b544':'#ff9f43'}"/>`;
+      [[40,'40'],[50,'50'],[55,'55'],[70,'70']].forEach(([v,l])=>s+=`<line x1="178" y1="${y(v)}" x2="186" y2="${y(v)}" stroke="#5d6c80"/><text x="189" y="${y(v)+3}" font-size="8" fill="#8796a8" font-family="monospace">${l}</text>`);
+      s+=`<text x="168" y="18" font-size="13" font-weight="700" text-anchor="middle" fill="#dbe3ec" font-family="monospace">${t.toFixed(1)}°C</text><text x="210" y="140" font-size="8" fill="#f5b544" font-family="monospace">AI1</text>`;
+      s+=`<rect x="20" y="150" width="108" height="14" rx="4" fill="${lit(ext,'#ff9f43')}"/><text x="74" y="160.5" font-size="8.5" font-weight="700" text-anchor="middle" fill="${ext?'#0e1318':'#8796a8'}">${T('heat')} I0.2</text>`;
+      return s;}},
   motor:{init:()=>({ang:0,spd:0}),
     step(st,dt){const q=S.mem.Q,s=dt/1000;st.spd+=((q[0]?1:0)-st.spd)*Math.min(1,s*1.5);st.ang=(st.ang+st.spd*720*s)%360;return {};},
     draw(st){const q=S.mem.Q,ov=S.inEff[2];let s=`<circle cx="90" cy="84" r="52" fill="#141b23" stroke="#5d6c80" stroke-width="2"/><g transform="translate(90 84) rotate(${st.ang})">`;
@@ -353,8 +393,8 @@ const SCENES={
 };
 function renderScene(){const sc=S.proj.scene||'none';$('sceneBox').classList.toggle('none',sc==='none');
   if(sc==='none')return;$('scene').innerHTML=`<svg viewBox="0 0 240 166">${SCENES[sc].draw(S.scn)}</svg>`;}
-const drivenI=()=>S.proj.scene==='tank'?[5,6]:S.proj.scene==='conveyor'?[2]:[];
-const drivenAI=()=>S.proj.scene==='tank'?[0]:[];
+const drivenI=()=>({tank:[5,6],conveyor:[2],door:[1,2]})[S.proj.scene]||[];
+const drivenAI=()=>({tank:[0],heater:[1]})[S.proj.scene]||[];
 
 /* ========== 示例 ========== */
 function grid(spec,lk){const c={};
@@ -398,6 +438,32 @@ const EX={
   rto:{name:['定时器 IN + R 复位','Timer with IN + R reset'],modes:['toggle','push'],colors:['#39d98a'],
     sym:{'I0.0':['计时开关','Run switch'],'I0.1':['复位按钮','Reset'],'T0':['累计 10 秒','Total 10 s'],'Q0.0':['到时灯','Done lamp']},
     g:()=>grid([[[['NO','I0.0']],['TONR','T0',10000]],[[['NO','I0.1']],'R'],[[['NO','T0']],['OUT','Q0.0']]])},
+  fwdrev:{name:['电机正反转（互锁）','Motor forward/reverse (interlock)'],scene:'motor2',modes:['push','push','push'],colors:['#39d98a','#4da3ff'],
+    sym:{'I0.0':['正转按钮','Fwd button'],'I0.1':['反转按钮','Rev button'],'I0.2':['停止','Stop'],'Q0.0':['正转接触器','Forward'],'Q0.1':['反转接触器','Reverse']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.2'],['NC','I0.1'],['NC','Q0.1']],['OUT','Q0.0']],[[['NO','Q0.0']]],
+      [[['NO','I0.1'],['NC','I0.2'],['NC','I0.0'],['NC','Q0.0']],['OUT','Q0.1']],[[['NO','Q0.1']]]],[[0,1],[2,1]])},
+  stardelta:{name:['星三角启动','Star-delta starter'],scene:'motor',modes:['push','push'],colors:['#39d98a','#f5b544','#4da3ff'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'Q0.0':['主接触器','Main'],'Q0.1':['星形 Y','Star Y'],'Q0.2':['三角形 Δ','Delta Δ'],'T0':['星形 5 秒','Star 5 s']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.1']],['OUT','Q0.0']],[[['NO','Q0.0']]],
+      [[['NO','Q0.0']],['TON','T0',5000]],[[['NO','Q0.0'],['NC','T0'],['NC','Q0.2']],['OUT','Q0.1']],
+      [[['NO','Q0.0'],['NO','T0'],['NC','Q0.1']],['OUT','Q0.2']]],[[0,1]])},
+  door:{name:['自动门（限位开关）','Automatic door (limit switches)'],scene:'door',sensors:{0:{kind:'prox'},1:{kind:'limit'},2:{kind:'limit'}},
+    modes:['sensor','sensor','sensor'],colors:['#39d98a','#4da3ff'],
+    sym:{'I0.0':['人体感应','Person sensor'],'I0.1':['开到位','Open limit'],'I0.2':['关到位','Closed limit'],'Q0.0':['开门电机','Open motor'],'Q0.1':['关门电机','Close motor'],'T0':['保持 3 秒','Hold 3 s']},
+    g:()=>grid([[[['NO','I0.0'],['NC','I0.1'],['NC','Q0.1']],['OUT','Q0.0']],[[['NO','Q0.0']]],
+      [[['NO','I0.1'],['NC','I0.0']],['TON','T0',3000]],
+      [[['NO','T0'],['NC','I0.2'],['NC','I0.0'],['NC','Q0.0']],['OUT','Q0.1']],[[['NO','Q0.1']]]],[[0,1],[3,1]])},
+  temp:{name:['温度控制（模拟量）','Temperature control (analog)'],scene:'heater',analog:{1:{unit:'°C'}},modes:['push','push','toggle'],
+    colors:['#ff6b3d','#4da3ff','#ff6161'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'I0.2':['外部热源','External heat'],'M0.0':['系统运行','System on'],
+      'Q0.0':['加热器','Heater'],'Q0.1':['风扇','Fan'],'Q0.2':['超温报警','Over-temp alarm'],'AI1':['温度','Temperature']},
+    g:()=>{const g=grid([[[['NO','I0.0'],['NC','I0.1']],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0'],['LT','AI1',40],['LT','AI1',50]],['OUT','Q0.0']],[[]],
+      [[['NO','M0.0'],['GT','AI1',55]],['OUT','Q0.1']],[[['GT','AI1',70]],['OUT','Q0.2']]],[[0,1],[2,1],[2,2]]);
+      g.cells[key(3,1)]={t:'NO',a:'Q0.0'};return g;}},
+  onebtn:{name:['单按钮启停（上升沿）','One-button on/off (rising edge)'],modes:['push'],colors:['#f5b544'],
+    sym:{'I0.0':['按钮','Button'],'M0.0':['单次脉冲','One-shot pulse'],'Q0.0':['灯','Lamp']},
+    g:()=>grid([[[['P','I0.0']],['OUT','M0.0']],[[['NO','M0.0'],['NC','Q0.0']],['OUT','Q0.0']],[[['NC','M0.0'],['NO','Q0.0']]]],[[1,2]])},
   flasher:{name:['闪烁灯','Flashing light'],modes:['push','push'],colors:['#ff9f43','#4da3ff'],
     sym:{'I0.0':['开','On'],'I0.1':['关','Off'],'M0.0':['使能','Enable'],'T0':['亮','On time'],'T1':['灭','Off time'],'Q0.0':['灯 A','Lamp A'],'Q0.1':['灯 B','Lamp B']},
     g:()=>grid([[[['P','I0.0']],['SET','M0.0']],[[['NO','I0.1']],['RST','M0.0']],
@@ -712,10 +778,10 @@ function buildIO(){
   const vis=(list,a)=>!list.length||list.includes(a);
   const kindTxt=i=>{if(dI.includes(i))return T('drv');const m=S.proj.inputModes[i];if(m!=='sensor')return T(m);
     const sn=S.proj.sensors[i];return T('sk')[sn.kind]+(sn.auto?' · '+T('auto'):'');};
-  const nm=(a,i)=>sym(a)||(dI.includes(i)?T('drvLbl')[i]:'')||T('noName');
+  const DL=T('drvLbl')[S.proj.scene]||{};const nm=(a,i)=>sym(a)||(dI.includes(i)?DL[i]:'')||T('noName');
   $('inputs').innerHTML=ADDR.I.map((a,i)=>!vis(showI,a)?'':`<div class="card in${dI.includes(i)?' drv':''}" data-i="${i}"><div class="led"></div><div class="t"><div class="a">${a}</div><div class="n">${esc(nm(a,i))}</div><div class="k">${esc(kindTxt(i))}</div></div><button class="cfg" data-cfg="${a}" aria-label="settings">⋯</button></div>`).join('');
   $('analog').innerHTML=showA.map(a=>{const j=+a.slice(2),dr=dA.includes(j);
-    return `<div class="card ai${dr?' drv':''}" data-ai="${j}"><div class="a">${a} · ${esc(sym(a)||(dr?T('drvLbl')[a]:'')||'')}</div><div class="val"></div><input type="range" min="0" max="100" step="1" value="${S.proj.analog[j].value}" data-air="${j}"${dr?' disabled':''}><button class="cfg" data-cfg="${a}" aria-label="settings">⋯</button></div>`;}).join('');
+    return `<div class="card ai${dr?' drv':''}" data-ai="${j}"><div class="a">${a} · ${esc(sym(a)||(dr?(T('drvLbl')[S.proj.scene]||{})[a]:'')||'')}</div><div class="val"></div><input type="range" min="0" max="100" step="1" value="${S.proj.analog[j].value}" data-air="${j}"${dr?' disabled':''}><button class="cfg" data-cfg="${a}" aria-label="settings">⋯</button></div>`;}).join('');
   $('hAnalog').style.display=$('analog').style.display=showA.length?'':'none';
   $('outputs').innerHTML=ADDR.Q.map((a,i)=>!vis(showQ,a)?'':`<div class="card out" data-q="${i}" style="--lc:${esc(S.proj.outputColors[i])}"><div class="lamp"></div><div class="t"><div class="a">${a}</div><div class="n">${esc(sym(a)||T('noName'))}</div></div></div>`).join('');
   $('selScene').innerHTML=Object.entries(T('scenes')).map(([k,v])=>`<option value="${k}"${k===S.proj.scene?' selected':''}>${v}</option>`).join('');
