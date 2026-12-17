@@ -109,6 +109,31 @@ svg .bv{font:11px var(--mono);fill:#a9b7c8}
 .card.ai input[type=range]{width:100%;min-height:28px;accent-color:#4da3ff;touch-action:none}
 .card.ai input[type=range]:disabled{opacity:.45}
 .note{font-size:12px;color:#4da3ff;background:#132233;border:1px solid #23415f;border-radius:8px;padding:6px 8px;margin-bottom:8px}
+.stagebar{flex:none;display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.ptl{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden}
+#progName{overflow:hidden;text-overflow:ellipsis}
+#progMod{font-size:12px;font-weight:500;color:var(--accent)}
+.btn.sb{min-height:40px;padding:0 14px;font-size:14px}
+.fdlg{position:fixed;inset:0;z-index:40;background:rgba(5,8,12,.65);display:none;align-items:center;justify-content:center;padding:16px}
+.fdlg.show{display:flex}
+.fcard{width:min(520px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid #3a4757;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:17px}
+.fx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px}
+.flbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fsave{display:flex;gap:8px}.fsave .btn{flex:none}
+.fnote{min-height:18px;font-size:12px;color:var(--accent);margin:6px 0 10px}
+.flist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.frow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.frow.cur{border-color:#2b8a5d}
+.frow .fi{flex:1;min-width:0}
+.frow .fn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .fm{font-size:12px;color:var(--muted)}
+.frow .btn{min-height:40px;padding:0 12px;font-size:13px}
+.fempty{color:var(--muted);font-size:13px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.fbk summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0}
+.fbk p{font-size:12px;color:var(--muted);margin:4px 0 6px}
+.fbk textarea{display:block;width:100%;height:110px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:12px var(--mono);padding:8px;resize:vertical}
+.fbtns{display:flex;gap:8px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2412;border:1px solid var(--accent);color:var(--accent);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
 /* 竖屏平板 / 窄屏：工具条在上，I/O 停靠在下 */
@@ -154,6 +179,8 @@ svg .bv{font:11px var(--mono);fill:#a9b7c8}
 <main>
   <aside class="panel tb" id="toolbox"></aside>
   <section class="panel stage">
+    <div class="stagebar"><div class="ptl"><span id="progName"></span><span id="progMod"></span></div>
+      <button class="btn sb" id="btnSave"></button><button class="btn sb" id="btnFiles"></button></div>
     <div class="canvas-wrap" id="canvas"></div>
     <div class="hint" id="hint"></div>
     <div class="sheet" id="sheet"><div class="sheet-h"><span data-t="props"></span><button id="sheetClose" aria-label="close">✕</button></div><div class="props" id="props"></div></div>
@@ -170,6 +197,16 @@ svg .bv{font:11px var(--mono);fill:#a9b7c8}
     </div>
   </aside>
 </main>
+<div class="fdlg" id="fdlg"><div class="fcard">
+  <div class="fh"><b data-t="files"></b><button class="fx" id="fClose" aria-label="close">✕</button></div>
+  <label class="flbl" data-t="progNameL"></label>
+  <div class="fsave"><input type="text" id="fName" maxlength="40"><button class="btn primary" id="fSave" data-t="save"></button></div>
+  <div class="fnote" id="fNote"></div>
+  <div class="flist" id="fList"></div>
+  <details class="fbk"><summary data-t="backup"></summary><p data-t="backupHint"></p>
+    <textarea id="fBk" spellcheck="false"></textarea>
+    <div class="fbtns"><button class="btn" id="fCopy" data-t="copyAll"></button><button class="btn" id="fRestore" data-t="restore"></button></div></details>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -184,6 +221,11 @@ const I18N={
   noSel:'点击梯形图里的元件，在这里修改地址和参数。<br><br>拖动元件可以移动，拖出画布即删除。',
   addr:'地址',name:'名称',sec:'时间（秒）',cnt:'计数值',del:'删除',kind:'触点类型',otype:'输出类型',inMode:'输入方式',push:'按钮',toggle:'开关',
   hint:'右侧 <b>现场动画</b> 会自动驱动传感器 · <b>⋯</b> 设置输入/传感器 · <b>点工具再点格子</b> 放置，或直接拖过去 · <b>点元件</b> 改属性 · <b>长按元件</b> 拖动移动，拖出画布删除 · <b>点竖线</b> 删除 · 键盘 0–7 操作输入',
+  files:'我的程序',save:'保存',progNameL:'程序名称',untitled:'未命名程序',unsaved:'● 未保存',savedOk:'已保存',
+  willOverwrite:'已有同名程序，保存会覆盖它',open:'打开',noFiles:'还没有保存的程序。在上面输入名称，点“保存”。',parts:'个元件',
+  sureOpen:'未保存的修改会丢失，再点一次',sureDel:'再点一次删除',opened:'已打开',deleted:'已删除',needName:'请先输入程序名称',
+  backup:'备份 / 恢复',backupHint:'复制下面全部文字保存到别处（例如发给自己）。重装 App 或换设备后，粘贴回来点“恢复”。',
+  copyAll:'复制',restore:'恢复',copied:'已复制',copyManual:'已全选，请长按或按 Ctrl+C 复制',restoredN:n=>`已恢复 ${n} 个程序`,badData:'内容格式不对，无法恢复',storageErr:'保存失败：存储空间不可用',
   tOut:'触点只能放在左边的格子',tPin:'这一格是上面定时器/计数器的复位线 R，请把复位条件的触点放在这一行左边',tDrag:'按住拖到梯形图的格子里',tArm:'已选中，点一个格子放置（再点工具取消）',noName:'—',
   areas:{I:'输入 I',Q:'输出 Q',M:'中间位 M',T:'定时器 T（秒）',C:'计数器 C',AI:'模拟量 AI'},
   scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉'},
@@ -203,6 +245,11 @@ const I18N={
   noSel:'Click an element on the ladder to change its address and settings here.<br><br>Drag an element to move it; drag it off the canvas to delete.',
   addr:'Address',name:'Name',sec:'Time (s)',cnt:'Count',del:'Delete',kind:'Contact type',otype:'Output type',inMode:'Input type',push:'Button',toggle:'Switch',
   hint:'The <b>live scene</b> drives sensors automatically · <b>⋯</b> sets up an input/sensor · <b>tap a tool, then a cell</b> to place it, or drag it · <b>tap an element</b> to edit · <b>long-press an element</b> to move it, drag off the canvas to delete · <b>tap a vertical line</b> to remove it · keys 0–7 press inputs',
+  files:'My programs',save:'Save',progNameL:'Program name',untitled:'Untitled program',unsaved:'● Unsaved',savedOk:'Saved',
+  willOverwrite:'A program with this name exists; saving will replace it',open:'Open',noFiles:'No saved programs yet. Type a name above and tap “Save”.',parts:'parts',
+  sureOpen:'Unsaved changes will be lost — tap again',sureDel:'Tap again to delete',opened:'Opened',deleted:'Deleted',needName:'Type a program name first',
+  backup:'Backup / restore',backupHint:'Copy all of the text below and keep it somewhere safe (e.g. send it to yourself). After reinstalling the app or on another device, paste it back and tap “Restore”.',
+  copyAll:'Copy',restore:'Restore',copied:'Copied',copyManual:'Selected — long-press or press Ctrl+C to copy',restoredN:n=>`Restored ${n} programs`,badData:'That text is not a valid backup',storageErr:'Could not save: storage is unavailable',
   tOut:'Contacts go in the left cells',tPin:'This cell is the R (reset) line of the timer/counter above; put the reset contacts on the left of this row',tDrag:'Hold and drag it onto the ladder grid',tArm:'Selected: tap a cell to place it (tap the tool again to cancel)',noName:'—',
   areas:{I:'Inputs I',Q:'Outputs Q',M:'Memory M',T:'Timers T (s)',C:'Counters C',AI:'Analog AI'},
   scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven'},
@@ -473,8 +520,8 @@ const EX={
 function exampleProject(k){const e=EX[k],i=li(),sy={};for(const a in e.sym)sy[a]=e.sym[a][i];
   const sensors=[...Array(8)].map((_,j)=>({kind:'photo',auto:false,period:2000,on:300,...((e.sensors||{})[j]||{})}));
   const analog=[...Array(4)].map((_,j)=>({unit:'%',value:0,...((e.analog||{})[j]||{})}));
-  return {ex:k,symbols:sy,inputModes:e.modes,outputColors:e.colors,scene:e.scene||'none',sensors,analog,...e.g()};}
-function relabel(f,t){const e=EX[S.proj.ex];if(!e)return;for(const a in e.sym)if(S.proj.symbols[a]===e.sym[a][f])S.proj.symbols[a]=e.sym[a][t];}
+  return {ex:k,name:e.name[i],symbols:sy,inputModes:e.modes,outputColors:e.colors,scene:e.scene||'none',sensors,analog,...e.g()};}
+function relabel(f,t){const e=EX[S.proj.ex];if(!e)return;if(S.proj.name===e.name[f]&&!S.proj.fileName)S.proj.name=e.name[t];for(const a in e.sym)if(S.proj.symbols[a]===e.sym[a][f])S.proj.symbols[a]=e.sym[a][t];}
 function normalize(p){p.cells=p.cells||{};p.links=p.links||{};p.symbols=p.symbols||{};
   p.inputModes=[...Array(8)].map((_,i)=>['push','sensor'].includes((p.inputModes||[])[i])?p.inputModes[i]:'toggle');
   p.sensors=[...Array(8)].map((_,i)=>({kind:'photo',auto:false,period:2000,on:300,...((p.sensors||[])[i]||{})}));
@@ -483,7 +530,34 @@ function normalize(p){p.cells=p.cells||{};p.links=p.links||{};p.symbols=p.symbol
   p.outputColors=[...Array(8)].map((_,i)=>(p.outputColors||[])[i]||'#39d98a');return p;}
 function fitRows(){let m=-1;for(const k in cells())m=Math.max(m,unkey(k)[0]);for(const k in links())m=Math.max(m,unkey(k)[0]+1);S.proj.rows=Math.max(MINROWS,m+2);}
 function load(p){S.proj=normalize(JSON.parse(JSON.stringify(p)));fitRows();S.sel=null;S.selIO=null;S.inputs.fill(false);resetMem();save();buildIO();renderProps();ui();}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(S.proj));}catch(e){}}
+function snap(p){const {cells,links,symbols,inputModes,sensors,analog,outputColors,scene}=p;return JSON.stringify({cells,links,symbols,inputModes,sensors,analog,outputColors,scene});}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S.proj));}catch(e){}updTitle();}
+function updTitle(){if(!S.proj)return;$('progName').textContent=S.proj.fileName||S.proj.name||T('untitled');
+  $('progMod').textContent=S.proj.fileName&&snap(S.proj)!==S.proj.savedSnap?T('unsaved'):(!S.proj.fileName?T('unsaved'):'');}
+/* ---------- 我的程序（多个命名存档） ---------- */
+const FILES='plcsim.files.v1';
+function readFiles(){try{return JSON.parse(localStorage.getItem(FILES)||'{}')||{};}catch(e){return {};}}
+function writeFiles(f){try{localStorage.setItem(FILES,JSON.stringify(f));return true;}catch(e){toast(T('storageErr'));return false;}}
+function saveAs(name){name=String(name||'').trim();if(!name){toast(T('needName'));return false;}
+  const f=readFiles(),data=JSON.parse(JSON.stringify(S.proj));delete data.fileName;delete data.savedSnap;data.name=name;
+  f[name]={t:Date.now(),data};if(!writeFiles(f))return false;
+  S.proj.fileName=name;S.proj.name=name;S.proj.savedSnap=snap(S.proj);save();toast(T('savedOk')+' · '+name);return true;}
+function openFile(name){const f=readFiles()[name];if(!f)return;load(f.data);S.proj.fileName=name;S.proj.name=name;S.proj.savedSnap=snap(S.proj);save();toast(T('opened')+' · '+name);}
+const modified=()=>!S.proj.fileName?Object.keys(S.proj.cells||{}).length>0&&!S.proj.ex:snap(S.proj)!==S.proj.savedSnap;
+function renderFiles(){
+  const f=readFiles(),names=Object.keys(f).sort((a,b)=>f[b].t-f[a].t),cur=S.proj.fileName;
+  $('fList').innerHTML=names.length?names.map(n=>{const d=new Date(f[n].t),cnt=Object.values(f[n].data.cells||{}).filter(c=>c.t!=='W').length;
+    return `<div class="frow${n===cur?' cur':''}"><div class="fi"><div class="fn">${esc(n)}</div><div class="fm">${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${cnt} ${T('parts')}</div></div>
+      <button class="btn" data-fopen="${esc(n)}">${T('open')}</button><button class="btn danger" data-fdel="${esc(n)}">${T('del')}</button></div>`;}).join('')
+    :`<div class="fempty">${T('noFiles')}</div>`;
+  $('fBk').value=names.length?JSON.stringify({plcsim:1,files:f}):'';
+  noteName();
+}
+function noteName(){const n=$('fName').value.trim();$('fNote').textContent=n&&readFiles()[n]&&n!==S.proj.fileName?T('willOverwrite'):'';}
+function openFiles(){$('fName').value=S.proj.fileName||S.proj.name||'';renderFiles();$('fdlg').classList.add('show');}
+function closeFiles(){$('fdlg').classList.remove('show');}
+function armBtn(b,label){if(b.dataset.armed)return true;const old=b.textContent;b.dataset.armed='1';b.textContent=label;
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=old;}},2500);return false;}
 function commit(){fitRows();save();S.dirty=true;renderProps();buildIO();}
 
 /* ========== 图标 ========== */
@@ -815,24 +889,42 @@ function ui(){
   document.querySelectorAll('[data-t]').forEach(el=>{if(!el.dataset.armed)el.textContent=T(el.dataset.t);});
   $('btnRun').textContent=S.running?T('stop'):T('run');$('btnRun').className='btn '+(S.running?'stop':'primary');
   $('status').className='status'+(S.running?' run':'');$('status').querySelector('span').textContent=S.running?'RUN':'STOP';
+  $('btnSave').textContent=T('save');$('btnFiles').textContent=T('files');updTitle();
   $('selSpeed').title=T('speed');$('btnLang').textContent=T('lang');$('hint').innerHTML=T('hint');
   const cur=S.proj?.ex||'';
   $('selExample').innerHTML=`<option value="">${T('examples')}</option>`+Object.keys(EX).map(k=>`<option value="${k}"${k===cur?' selected':''}>${EX[k].name[li()]}</option>`).join('');
   S.dirty=true;
 }
 $('btnRun').onclick=()=>S.running?stop():run();
+$('btnSave').onclick=()=>{if(S.proj.fileName)saveAs(S.proj.fileName);else openFiles();};
+$('btnFiles').onclick=openFiles;
+$('fClose').onclick=closeFiles;
+$('fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')closeFiles();});
+$('fSave').onclick=()=>{if(saveAs($('fName').value)){renderFiles();}};
+$('fName').addEventListener('input',noteName);
+$('fName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fSave').click();}});
+$('fList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fopen!==undefined){const n=b.dataset.fopen;if(modified()&&n!==S.proj.fileName&&!armBtn(b,T('sureOpen')))return;openFile(n);closeFiles();}
+  else if(b.dataset.fdel!==undefined){if(!armBtn(b,T('sureDel')))return;const f=readFiles(),n=b.dataset.fdel;delete f[n];writeFiles(f);
+    if(S.proj.fileName===n){delete S.proj.fileName;delete S.proj.savedSnap;save();}toast(T('deleted')+' · '+n);renderFiles();}});
+$('fCopy').onclick=async()=>{const t=$('fBk');try{await navigator.clipboard.writeText(t.value);toast(T('copied'));}catch(e){t.focus();t.select();toast(T('copyManual'));}};
+$('fRestore').onclick=()=>{try{const d=JSON.parse($('fBk').value);const src=d&&d.files?d.files:d;
+    if(!src||typeof src!=='object')throw 0;const f=readFiles();let n=0;
+    for(const k in src){const v=src[k];if(v&&v.data&&v.data.cells){f[k]={t:v.t||Date.now(),data:v.data};n++;}}
+    if(!n)throw 0;writeFiles(f);renderFiles();toast(T('restoredN')(n));}catch(e){toast(T('badData'));}};
 $('selSpeed').onchange=e=>{S.speed=+e.target.value;};
 $('selExample').onchange=e=>{if(e.target.value)load(exampleProject(e.target.value));};
 $('btnClear').onclick=e=>{const b=e.currentTarget;
   if(!b.dataset.armed){b.dataset.armed='1';b.textContent=T('sureClear');setTimeout(()=>{delete b.dataset.armed;b.textContent=T('clear');},2500);return;}
-  delete b.dataset.armed;load({cells:{},links:{},symbols:{}});};
+  delete b.dataset.armed;load({cells:{},links:{},symbols:{}});updTitle();};
 $('btnLang').onclick=()=>{const f=li();LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('plcsim.lang',LANG);}catch(e){}
   relabel(f,li());save();ui();buildToolbox();setArm(null);buildIO();renderProps();};
 const held=new Set();
 document.addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
   if(/^[0-7]$/.test(e.key)&&!e.repeat&&!held.has(e.key)){held.add(e.key);press(+e.key);}
   else if((e.key==='Delete'||e.key==='Backspace')&&S.sel&&cells()[S.sel]){e.preventDefault();delete cells()[S.sel];S.sel=null;commit();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setArm(null);S.sel=null;S.selIO=null;renderProps();}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('btnSave').click();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFiles();setArm(null);S.sel=null;S.selIO=null;renderProps();}});
 document.addEventListener('keyup',e=>{if(held.has(e.key)){held.delete(e.key);release(+e.key);}});
 
 /* ========== 启动 ========== */
