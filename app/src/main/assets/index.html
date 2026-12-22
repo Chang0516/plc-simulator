@@ -228,11 +228,16 @@ const I18N={
   copyAll:'复制',restore:'恢复',copied:'已复制',copyManual:'已全选，请长按或按 Ctrl+C 复制',restoredN:n=>`已恢复 ${n} 个程序`,badData:'内容格式不对，无法恢复',storageErr:'保存失败：存储空间不可用',
   tOut:'触点只能放在左边的格子',tPin:'这一格是上面定时器/计数器的复位线 R，请把复位条件的触点放在这一行左边',tDrag:'按住拖到梯形图的格子里',tArm:'已选中，点一个格子放置（再点工具取消）',noName:'—',
   areas:{I:'输入 I',Q:'输出 Q',M:'中间位 M',T:'定时器 T（秒）',C:'计数器 C',AI:'模拟量 AI'},
-  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉'},
-  sceneMap:{motor2:'正转 <b>Q0.0</b> · 反转 <b>Q0.1</b>（两个同时 ON 会显示短路）',door:'开门电机 <b>Q0.0</b> · 关门电机 <b>Q0.1</b><br>人体感应 <b>I0.0</b> · 开到位 <b>I0.1</b> · 关到位 <b>I0.2</b>（限位开关由门自动触发）',heater:'加热器 <b>Q0.0</b> · 风扇 <b>Q0.1</b> · 外部热源开关 <b>I0.2</b><br>温度 <b>AI1</b>（°C）',tank:'泵1 <b>Q0.1</b> · 泵2 <b>Q0.2</b> · 泵3 <b>Q0.3</b> · 排放阀 <b>Q0.4</b> · 搅拌 <b>Q0.5</b><br>高液位 <b>I0.5</b>(≥90%) · 低液位 <b>I0.6</b>(≤5%) · 液位 <b>AI0</b>',
+  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉',lift:'三层电梯',parking:'停车场',washer:'洗衣机',street:'智能路灯',alarm:'防盗报警'},
+  sceneMap:{lift:'上行 <b>Q0.0</b> · 下行 <b>Q0.1</b> · 开门 <b>Q0.2</b><br>一/二/三楼到位 <b>I0.3 I0.4 I0.5</b> · 门关好 <b>I0.6</b>',
+    parking:'抬杆 <b>Q0.0</b> · 落杆 <b>Q0.1</b> · 满位灯 <b>Q0.2</b><br>来车 <b>I0.2</b> · 杆到顶 <b>I0.3</b> · 杆到底 <b>I0.4</b> · 杆下有车 <b>I0.5</b> · 车辆数 <b>AI2</b>',
+    washer:'进水 <b>Q0.0</b> · 洗涤 <b>Q0.1</b> · 排水 <b>Q0.2</b> · 脱水 <b>Q0.3</b> · 门锁 <b>Q0.4</b><br>先把门关好（<b>I0.2</b> 打到 ON）再按启动<br>水满 <b>I0.3</b> · 水空 <b>I0.4</b>',
+    street:'半亮 <b>Q0.0</b> · 全亮 <b>Q0.1</b><br>光线 <b>AI2</b>（昼夜自动变化）· 有人经过 <b>I0.1</b>',
+    alarm:'布防灯 <b>Q0.0</b> · 警笛 <b>Q0.1</b> · 闪灯 <b>Q0.2</b><br>大门 <b>I0.1</b> · 窗户 <b>I0.2</b> · 人体感应 <b>I0.3</b>（在下面点击模拟小偷）',motor2:'正转 <b>Q0.0</b> · 反转 <b>Q0.1</b>（两个同时 ON 会显示短路）',door:'开门电机 <b>Q0.0</b> · 关门电机 <b>Q0.1</b><br>人体感应 <b>I0.0</b> · 开到位 <b>I0.1</b> · 关到位 <b>I0.2</b>（限位开关由门自动触发）',heater:'加热器 <b>Q0.0</b> · 风扇 <b>Q0.1</b> · 外部热源开关 <b>I0.2</b><br>温度 <b>AI1</b>（°C）',tank:'泵1 <b>Q0.1</b> · 泵2 <b>Q0.2</b> · 泵3 <b>Q0.3</b> · 排放阀 <b>Q0.4</b> · 搅拌 <b>Q0.5</b><br>高液位 <b>I0.5</b>(≥90%) · 低液位 <b>I0.6</b>(≤5%) · 液位 <b>AI0</b>',
     conveyor:'传送带 <b>Q0.0</b> · 箱满灯 <b>Q0.1</b><br>光电传感器 <b>I0.2</b>（瓶子经过自动 ON）· 换箱 <b>I0.3</b>',
     traffic:'红 <b>Q0.0</b> · 绿 <b>Q0.1</b> · 黄 <b>Q0.2</b>',motor:'电机 <b>Q0.0</b> · 过载 <b>I0.2</b>'},
-  drvLbl:{tank:{5:'高液位传感器',6:'低液位传感器',AI0:'液位'},conveyor:{2:'光电传感器'},door:{1:'开到位限位',2:'关到位限位'},heater:{AI1:'温度'}},
+  drvLbl:{tank:{5:'高液位传感器',6:'低液位传感器',AI0:'液位'},conveyor:{2:'光电传感器'},door:{1:'开到位限位',2:'关到位限位'},heater:{AI1:'温度'},lift:{3:'一楼到位',4:'二楼到位',5:'三楼到位',6:'门已关好'},parking:{2:'来车感应',3:'杆到顶',4:'杆到底',5:'杆下有车',AI2:'车辆数'},washer:{3:'水满',4:'水空'},street:{1:'有人经过',AI2:'光线'}},
+  full5:'满位',
   short:'短路！',fwd:'正转',rev:'反转',heat:'外部热源',person:'有人',
   inSet:'输入设置',aiSet:'模拟量设置',sensor:'传感器',sk:{photo:'光电',prox:'接近',limit:'限位',level:'液位',other:'其他'},
   trig:'触发方式',manual:'手动（按住）',auto:'自动脉冲',period:'周期（秒）',onTime:'每次 ON（秒）',
@@ -252,11 +257,16 @@ const I18N={
   copyAll:'Copy',restore:'Restore',copied:'Copied',copyManual:'Selected — long-press or press Ctrl+C to copy',restoredN:n=>`Restored ${n} programs`,badData:'That text is not a valid backup',storageErr:'Could not save: storage is unavailable',
   tOut:'Contacts go in the left cells',tPin:'This cell is the R (reset) line of the timer/counter above; put the reset contacts on the left of this row',tDrag:'Hold and drag it onto the ladder grid',tArm:'Selected: tap a cell to place it (tap the tool again to cancel)',noName:'—',
   areas:{I:'Inputs I',Q:'Outputs Q',M:'Memory M',T:'Timers T (s)',C:'Counters C',AI:'Analog AI'},
-  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven'},
-  sceneMap:{motor2:'Forward <b>Q0.0</b> · Reverse <b>Q0.1</b> (both ON shows a short circuit)',door:'Open motor <b>Q0.0</b> · Close motor <b>Q0.1</b><br>Person sensor <b>I0.0</b> · Open limit <b>I0.1</b> · Closed limit <b>I0.2</b> (limits are driven by the door)',heater:'Heater <b>Q0.0</b> · Fan <b>Q0.1</b> · External heat switch <b>I0.2</b><br>Temperature <b>AI1</b> (°C)',tank:'Pump 1 <b>Q0.1</b> · Pump 2 <b>Q0.2</b> · Pump 3 <b>Q0.3</b> · Drain <b>Q0.4</b> · Mixer <b>Q0.5</b><br>High level <b>I0.5</b>(≥90%) · Low level <b>I0.6</b>(≤5%) · Level <b>AI0</b>',
+  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven',lift:'3-floor lift',parking:'Car park',washer:'Washing machine',street:'Smart street light',alarm:'Burglar alarm'},
+  sceneMap:{lift:'Up <b>Q0.0</b> · Down <b>Q0.1</b> · Open door <b>Q0.2</b><br>At floor 1/2/3 <b>I0.3 I0.4 I0.5</b> · Door closed <b>I0.6</b>',
+    parking:'Raise <b>Q0.0</b> · Lower <b>Q0.1</b> · Full lamp <b>Q0.2</b><br>Car waiting <b>I0.2</b> · Arm up <b>I0.3</b> · Arm down <b>I0.4</b> · Car under arm <b>I0.5</b> · Cars inside <b>AI2</b>',
+    washer:'Fill <b>Q0.0</b> · Wash <b>Q0.1</b> · Drain <b>Q0.2</b> · Spin <b>Q0.3</b> · Door lock <b>Q0.4</b><br>Shut the door first (<b>I0.2</b> ON), then press Start<br>Water full <b>I0.3</b> · Water empty <b>I0.4</b>',
+    street:'Dim <b>Q0.0</b> · Full <b>Q0.1</b><br>Daylight <b>AI2</b> (day/night runs by itself) · Person passing <b>I0.1</b>',
+    alarm:'Armed lamp <b>Q0.0</b> · Siren <b>Q0.1</b> · Strobe <b>Q0.2</b><br>Door <b>I0.1</b> · Window <b>I0.2</b> · Motion <b>I0.3</b> (tap them below to play the burglar)',motor2:'Forward <b>Q0.0</b> · Reverse <b>Q0.1</b> (both ON shows a short circuit)',door:'Open motor <b>Q0.0</b> · Close motor <b>Q0.1</b><br>Person sensor <b>I0.0</b> · Open limit <b>I0.1</b> · Closed limit <b>I0.2</b> (limits are driven by the door)',heater:'Heater <b>Q0.0</b> · Fan <b>Q0.1</b> · External heat switch <b>I0.2</b><br>Temperature <b>AI1</b> (°C)',tank:'Pump 1 <b>Q0.1</b> · Pump 2 <b>Q0.2</b> · Pump 3 <b>Q0.3</b> · Drain <b>Q0.4</b> · Mixer <b>Q0.5</b><br>High level <b>I0.5</b>(≥90%) · Low level <b>I0.6</b>(≤5%) · Level <b>AI0</b>',
     conveyor:'Conveyor <b>Q0.0</b> · Box-full lamp <b>Q0.1</b><br>Photo sensor <b>I0.2</b> (ON as a bottle passes) · New box <b>I0.3</b>',
     traffic:'Red <b>Q0.0</b> · Green <b>Q0.1</b> · Yellow <b>Q0.2</b>',motor:'Motor <b>Q0.0</b> · Overload <b>I0.2</b>'},
-  drvLbl:{tank:{5:'High level sensor',6:'Low level sensor',AI0:'Level'},conveyor:{2:'Photo sensor'},door:{1:'Open limit',2:'Closed limit'},heater:{AI1:'Temperature'}},
+  drvLbl:{tank:{5:'High level sensor',6:'Low level sensor',AI0:'Level'},conveyor:{2:'Photo sensor'},door:{1:'Open limit',2:'Closed limit'},heater:{AI1:'Temperature'},lift:{3:'At floor 1',4:'At floor 2',5:'At floor 3',6:'Door closed'},parking:{2:'Car waiting',3:'Arm up',4:'Arm down',5:'Car under arm',AI2:'Cars inside'},washer:{3:'Water full',4:'Water empty'},street:{1:'Person passing',AI2:'Daylight'}},
+  full5:'FULL',
   short:'SHORT!',fwd:'Forward',rev:'Reverse',heat:'External heat',person:'Person',
   inSet:'Input settings',aiSet:'Analog settings',sensor:'Sensor',sk:{photo:'Photoelectric',prox:'Proximity',limit:'Limit switch',level:'Level',other:'Other'},
   trig:'Trigger',manual:'Manual (hold)',auto:'Auto pulse',period:'Period (s)',onTime:'ON time (s)',
@@ -391,6 +401,71 @@ const SCENES={
       [[0,'#ff4d4d',28],[2,'#ffcc33',56],[1,'#39d98a',84]].forEach(([i,c,y])=>s+=`<circle cx="177" cy="${y}" r="11" fill="${lit(q[i],c)}"/><text x="200" y="${y+3}" font-size="8" fill="#f5b544" font-family="monospace">Q0.${i}</text>`);
       s+=`<g transform="translate(${st.car} 126)"><rect width="30" height="13" rx="4" fill="#4da3ff"/><circle cx="7" cy="14" r="3.5" fill="#0e1318"/><circle cx="23" cy="14" r="3.5" fill="#0e1318"/></g>`;
       return s;}},
+  lift:{init:()=>({y:0,d:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;if(q[0]&&!q[1])st.y+=.45*s;else if(q[1]&&!q[0])st.y-=.45*s;
+      else{const n=Math.round(st.y);if(Math.abs(st.y-n)<.1)st.y+=(n-st.y)*Math.min(1,s*5);}
+      st.y=clamp(st.y,0,2);st.d=clamp(st.d+(q[2]?100:-100)*s,0,100);
+      const at=n=>Math.abs(st.y-n)<.08;return {I:{3:at(0),4:at(1),5:at(2),6:st.d<=0}};},
+    draw(st){const q=S.mem.Q,m=S.mem.M,cy=112-st.y*50;let s=`<rect x="70" y="8" width="64" height="150" fill="#141b23" stroke="#5d6c80" stroke-width="2"/>`;
+      for(let f=0;f<3;f++){const y=112-f*50,at=Math.abs(st.y-f)<.08;
+        s+=`<line x1="10" y1="${y+44}" x2="230" y2="${y+44}" stroke="#3a4757"/><text x="16" y="${y+30}" font-size="18" font-weight="700" fill="#8796a8">${f+1}F</text><circle cx="54" cy="${y+24}" r="6" fill="${lit(m[f],'#f5b544')}" stroke="#5d6c80"/>`;
+        s+=`<rect x="138" y="${y+19}" width="10" height="9" fill="${lit(at,'#39d98a')}"/><text x="152" y="${y+27}" font-size="8" fill="#f5b544" font-family="monospace">I0.${3+f}</text>`;}
+      s+=`<line x1="102" y1="8" x2="102" y2="${cy}" stroke="#9aa7b7" stroke-width="2"/><rect x="76" y="${cy}" width="52" height="42" fill="#f3d9a0"/>`;
+      const w=26*(1-st.d/100*.88);s+=`<rect x="76" y="${cy}" width="${w}" height="42" fill="#7aa7d6" stroke="#1b242f"/><rect x="${128-w}" y="${cy}" width="${w}" height="42" fill="#7aa7d6" stroke="#1b242f"/><rect x="76" y="${cy}" width="52" height="42" fill="none" stroke="#dbe3ec" stroke-width="2"/>`;
+      s+=`<text x="206" y="34" font-size="22" text-anchor="middle" fill="${q[0]?'#39d98a':'#4a5668'}">▲</text><text x="206" y="46" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.0</text><text x="206" y="84" font-size="22" text-anchor="middle" fill="${q[1]?'#4da3ff':'#4a5668'}">▼</text><text x="206" y="96" font-size="8" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.1</text>`;
+      return s;}},
+  parking:{init:()=>({q:[],arm:0,n:0,out:[],pi:false,po:false}),
+    step(st,dt){const Q=S.mem.Q,s=dt/1000,a=S.inputs[0],b=S.inputs[1];
+      if(a&&!st.pi&&st.q.filter(c=>!c.go).length<3)st.q.push({x:Math.min(-20,...st.q.map(c=>c.x-44)),go:false,cnt:false});st.pi=a;
+      if(b&&!st.po&&st.n>0){st.n--;st.out.push(170);}st.po=b;
+      if(Q[0]&&!Q[1])st.arm+=90*s;if(Q[1]&&!Q[0])st.arm-=90*s;st.arm=clamp(st.arm,0,100);
+      let ahead=1e9;for(const c of st.q){if(!c.go&&c.x>=61&&st.arm>=99&&!Q[2])c.go=true;
+        const lim=c.go?1e9:Math.min(62,ahead-44);if(c.x<lim)c.x=Math.min(lim,c.x+55*s);ahead=c.x;
+        if(c.go&&!c.cnt&&c.x>=100){c.cnt=true;st.n++;}}
+      st.q=st.q.filter(c=>c.x<200);st.out=st.out.map(x=>x-70*s).filter(x=>x>-40);
+      return {I:{2:st.q.some(c=>c.x>56&&c.x<84),3:st.arm>=100,4:st.arm<=0,5:st.q.some(c=>c.x>74&&c.x<126)},AI:{2:st.n}};},
+    draw(st){const q=S.mem.Q,I=S.drive.I,car=(x,y,c)=>`<g transform="translate(${x-17} ${y})"><path d="M7 0h18l5 8h4v8H0V8h2z" fill="${c}"/><circle cx="8" cy="17" r="4" fill="#0e1318" stroke="#9aa7b7"/><circle cx="26" cy="17" r="4" fill="#0e1318" stroke="#9aa7b7"/></g>`;
+      let s=`<rect x="0" y="88" width="240" height="74" fill="#1b2128"/><line x1="0" y1="126" x2="240" y2="126" stroke="#5d6c80" stroke-dasharray="10 8"/>`;
+      s+=`<rect x="46" y="114" width="36" height="4" fill="${lit(I[2],'#39d98a')}"/><text x="46" y="124" font-size="8" fill="#f5b544" font-family="monospace">I0.2</text><rect x="90" y="114" width="24" height="4" fill="${lit(I[5],'#39d98a')}"/><text x="92" y="124" font-size="8" fill="#f5b544" font-family="monospace">I0.5</text>`;
+      for(const c of st.q)s+=car(c.x,93,'#4da3ff');for(const x of st.out)s+=car(x,134,'#b07cff');
+      s+=`<rect x="96" y="56" width="10" height="34" fill="#5d6c80"/><g transform="translate(101 62) rotate(${-st.arm*.8})"><rect x="0" y="-3" width="62" height="6" rx="3" fill="#ff6161"/><path d="M14 -3h10v6h-10zM34 -3h10v6h-10z" fill="#fff"/></g>`;
+      s+=`<text x="12" y="20" font-size="9" fill="${I[3]?'#39d98a':'#8796a8'}" font-family="monospace">▲ I0.3</text><text x="12" y="34" font-size="9" fill="${I[4]?'#39d98a':'#8796a8'}" font-family="monospace">▼ I0.4</text>`;
+      s+=`<rect x="172" y="8" width="60" height="44" rx="6" fill="#10161d" stroke="${q[2]?'#ff6161':'#5d6c80'}" stroke-width="2"/><text x="202" y="29" font-size="17" font-weight="700" text-anchor="middle" fill="#dbe3ec" font-family="monospace">${st.n}/5</text><text x="202" y="44" font-size="10" font-weight="700" text-anchor="middle" fill="${q[2]?'#ff6161':'#4a5668'}">${T('full5')}</text>`;
+      return s;}},
+  washer:{init:()=>({w:0,a:0}),
+    step(st,dt){const q=S.mem.Q,s=dt/1000;st.w=clamp(st.w+((q[0]?25:0)-(q[2]?30:0))*s,0,90);if(q[3])st.a=(st.a+1300*s)%360;else if(q[1])st.a=(st.a+150*s)%360;
+      return {I:{3:st.w>=80,4:st.w<=2}};},
+    draw(st){const q=S.mem.Q,op=!S.inEff[2],h=st.w*.72,lab=[['Q0.0',q[0],'#4da3ff'],['Q0.1',q[1],'#39d98a'],['Q0.2',q[2],'#ff9f43'],['Q0.3',q[3],'#b07cff'],['Q0.4',q[4],'#ff6161'],['Q0.5',q[5],'#ffcc33']];
+      let s=`<defs><clipPath id="wd"><circle cx="82" cy="96" r="42"/></clipPath></defs><rect x="18" y="8" width="128" height="150" rx="10" fill="#dbe3ec"/><rect x="26" y="16" width="112" height="24" rx="5" fill="#9aa7b7"/><circle cx="82" cy="96" r="50" fill="#8796a8"/><circle cx="82" cy="96" r="42" fill="#10161d"/>`;
+      s+=`<g clip-path="url(#wd)"><rect x="40" y="${138-h}" width="84" height="${h}" fill="#2f6fd6" opacity=".7"/><g transform="translate(82 96) rotate(${st.a})"><rect x="-26" y="-4" width="20" height="16" rx="6" fill="#ff8fa3"/><rect x="6" y="6" width="22" height="14" rx="6" fill="#ffd166"/><rect x="-6" y="-28" width="18" height="16" rx="6" fill="#80ed99"/></g></g>`;
+      if(op)s+=`<ellipse cx="22" cy="96" rx="10" ry="46" fill="#7aa7d6" opacity=".6" stroke="#8796a8" stroke-width="4"/>`;
+      s+=`<text x="34" y="32" font-size="9" font-weight="700" fill="#0e1318" font-family="monospace">I0.3 ${S.drive.I[3]?'●':'○'}  I0.4 ${S.drive.I[4]?'●':'○'}</text>`;
+      lab.forEach(([l,on,c],i)=>{const y=20+i*24;s+=`<circle cx="164" cy="${y}" r="7" fill="${lit(on,c)}"/><text x="178" y="${y+4}" font-size="11" fill="#f5b544" font-family="monospace">${l}</text>`;});
+      return s;}},
+  street:{init:()=>({t:3,p:-20}),
+    step(st,dt){const s=dt/1000;st.t=(st.t+s)%30;st.p+=26*s;if(st.p>330)st.p=-20;
+      st.l=clamp(50+60*Math.cos(st.t/30*2*Math.PI),2,100);return {I:{1:st.p>70&&st.p<150},AI:{2:Math.round(st.l)}};},
+    draw(st){const q=S.mem.Q,l=st.l??90,k=l/100,mix=(a,b)=>Math.round(a+(b-a)*k),on=q[1]?1:q[0]?.4:0,det=st.p>70&&st.p<150;
+      let s=`<rect width="240" height="166" fill="rgb(${mix(10,120)},${mix(16,180)},${mix(38,225)})"/>`;
+      s+=l>45?`<circle cx="40" cy="${76-k*46}" r="13" fill="#ffd54a"/>`:`<circle cx="40" cy="30" r="11" fill="#e8ecf5"/><circle cx="45" cy="27" r="10" fill="rgb(${mix(10,120)},${mix(16,180)},${mix(38,225)})"/>`;
+      s+=`<rect y="136" width="240" height="30" fill="#20272f"/>`;
+      if(on)s+=`<path d="M126 44L64 140H176L136 44Z" fill="#ffe28a" opacity="${on*.6}"/>`;
+      s+=`<rect x="168" y="34" width="6" height="104" fill="#5d6c80"/><path d="M171 36H124" stroke="#5d6c80" stroke-width="6"/><rect x="116" y="35" width="32" height="9" rx="4" fill="${q[1]?'#fff3c0':q[0]?'#d9b75a':'#3a4757'}"/>`;
+      s+=`<g transform="translate(${st.p} 104)"><circle cx="0" cy="0" r="6" fill="#ffb27a"/><rect x="-6" y="7" width="12" height="17" rx="5" fill="#4da3ff"/><path d="M-3 24v12M3 24v12" stroke="#1d3b63" stroke-width="4"/></g>`;
+      s+=`<rect x="168" y="78" width="12" height="9" fill="${lit(det,'#39d98a')}"/><rect x="184" y="68" width="50" height="38" rx="5" fill="#10161d" opacity=".85"/><text x="189" y="82" font-size="9" fill="#f5b544" font-family="monospace">I0.1 ${det?'●':'○'}</text><text x="189" y="98" font-size="9" fill="#f5b544" font-family="monospace">AI2 ${Math.round(l)}</text>`;
+      return s;}},
+  alarm:{init:()=>({}),step:()=>({}),
+    draw(){const q=S.mem.Q,i=S.inEff,tag=(x,y,t)=>`<text x="${x}" y="${y}" font-size="9" text-anchor="middle" fill="#f5b544" font-family="monospace">${t}</text>`;
+      let s=`<rect width="240" height="166" fill="#111a2b"/><rect y="146" width="240" height="20" fill="#1c2a22"/><path d="M24 66L120 14L216 66Z" fill="#7a3b3b"/><rect x="40" y="66" width="160" height="80" fill="#3d4454"/>`;
+      s+=`<rect x="58" y="86" width="34" height="60" fill="${i[1]?'#10161d':'#6b4a2f'}"/>`+(i[1]?`<path d="M58 86L44 92V152L58 146Z" fill="#6b4a2f"/>`:`<circle cx="86" cy="118" r="2.5" fill="#f5b544"/>`)+tag(75,82,'I0.1');
+      s+=`<rect x="144" y="88" width="42" height="32" fill="${i[2]?'#10161d':'#7aa7d6'}" stroke="#fff" stroke-width="2"/>`+(i[2]?`<path d="M150 92l9 12 5-9 6 14 8-13" stroke="#dbe3ec" fill="none"/>`:`<path d="M165 88v32M144 104h42" stroke="#fff" stroke-width="2"/>`)+tag(165,83,'I0.2');
+      s+=`<circle cx="118" cy="96" r="5" fill="${lit(i[3],'#ff6161')}"/>`+tag(118,86,'I0.3');
+      if(i[3])s+=`<g transform="translate(118 118)"><circle r="6" fill="#20272f"/><rect x="-7" y="6" width="14" height="22" rx="5" fill="#20272f"/><path d="M-5 -1h10" stroke="#fff" stroke-width="2"/></g>`;
+      s+=`<circle cx="120" cy="46" r="8" fill="${lit(q[2],'#ff4d4d')}"/>`+(q[2]?`<circle cx="120" cy="46" r="20" fill="#ff4d4d" opacity=".35"/>`:'')+tag(120,64,'Q0.2');
+      s+=`<circle cx="20" cy="16" r="6" fill="${lit(q[0],'#39d98a')}"/><text x="30" y="19" font-size="9" fill="#f5b544" font-family="monospace">Q0.0</text>`;
+      if(q[1])s+=`<path d="M196 30q8 8 0 16M203 24q14 14 0 28M210 18q20 20 0 40" stroke="#ff6161" stroke-width="3" fill="none"/>`;
+      s+=`<text x="216" y="13" font-size="9" text-anchor="middle" fill="${q[1]?'#ff6161':'#f5b544'}" font-family="monospace">Q0.1</text>`;
+      return s;}},
   motor2:{init:()=>({ang:0,spd:0}),
     step(st,dt){const q=S.mem.Q,s=dt/1000,tg=q[0]&&q[1]?0:q[0]?1:q[1]?-1:0;st.spd+=(tg-st.spd)*Math.min(1,s*1.5);st.ang=(st.ang+st.spd*720*s+360)%360;return {};},
     draw(st){const q=S.mem.Q,sh=q[0]&&q[1];let s=`<circle cx="90" cy="84" r="52" fill="#141b23" stroke="${sh?'#ff6161':'#5d6c80'}" stroke-width="2"/><g transform="translate(90 84) rotate(${st.ang})">`;
@@ -440,8 +515,8 @@ const SCENES={
 };
 function renderScene(){const sc=S.proj.scene||'none';$('sceneBox').classList.toggle('none',sc==='none');
   if(sc==='none')return;$('scene').innerHTML=`<svg viewBox="0 0 240 166">${SCENES[sc].draw(S.scn)}</svg>`;}
-const drivenI=()=>({tank:[5,6],conveyor:[2],door:[1,2]})[S.proj.scene]||[];
-const drivenAI=()=>({tank:[0],heater:[1]})[S.proj.scene]||[];
+const drivenI=()=>({tank:[5,6],conveyor:[2],door:[1,2],lift:[3,4,5,6],parking:[2,3,4,5],washer:[3,4],street:[1]})[S.proj.scene]||[];
+const drivenAI=()=>({tank:[0],heater:[1],parking:[2],street:[2]})[S.proj.scene]||[];
 
 /* ========== 示例 ========== */
 function grid(spec,lk){const c={};
@@ -511,6 +586,60 @@ const EX={
   onebtn:{name:['单按钮启停（上升沿）','One-button on/off (rising edge)'],modes:['push'],colors:['#f5b544'],
     sym:{'I0.0':['按钮','Button'],'M0.0':['单次脉冲','One-shot pulse'],'Q0.0':['灯','Lamp']},
     g:()=>grid([[[['P','I0.0']],['OUT','M0.0']],[[['NO','M0.0'],['NC','Q0.0']],['OUT','Q0.0']],[[['NC','M0.0'],['NO','Q0.0']]]],[[1,2]])},
+  lift:{name:['三层电梯','3-floor lift'],scene:'lift',sensors:{3:{kind:'prox'},4:{kind:'prox'},5:{kind:'prox'},6:{kind:'limit'}},
+    modes:['push','push','push','sensor','sensor','sensor','sensor'],colors:['#39d98a','#4da3ff','#f5b544'],
+    sym:{'I0.0':['叫梯 1F','Call 1F'],'I0.1':['叫梯 2F','Call 2F'],'I0.2':['叫梯 3F','Call 3F'],'I0.3':['一楼到位','At 1F'],'I0.4':['二楼到位','At 2F'],'I0.5':['三楼到位','At 3F'],'I0.6':['门已关好','Door closed'],
+      'M0.0':['要去 1F','Go to 1F'],'M0.1':['要去 2F','Go to 2F'],'M0.2':['要去 3F','Go to 3F'],'Q0.0':['上行','Up'],'Q0.1':['下行','Down'],'Q0.2':['开门','Open door'],'T0':['开门 3 秒','Open 3 s']},
+    g:()=>grid([[[['NO','I0.0']],['SET','M0.0']],[[['NO','I0.1']],['SET','M0.1']],[[['NO','I0.2']],['SET','M0.2']],
+      [[['NO','T0'],['NO','I0.3']],['RST','M0.0']],[[['NO','T0'],['NO','I0.4']],['RST','M0.1']],[[['NO','T0'],['NO','I0.5']],['RST','M0.2']],
+      [[['NO','M0.0'],['NO','I0.3']],['OUT','Q0.2']],[[['NO','M0.1'],['NO','I0.4']]],[[['NO','M0.2'],['NO','I0.5']]],
+      [[['NO','Q0.2']],['TON','T0',3000]],
+      [[['NO','M0.2'],['W'],['NC','I0.5'],['NC','Q0.1'],['NC','Q0.2'],['NO','I0.6']],['OUT','Q0.0']],[[['NO','M0.1'],['NO','I0.3']]],[[['NO','M0.1'],['NO','Q0.0']]],
+      [[['NO','M0.0'],['W'],['NC','I0.3'],['NC','Q0.0'],['NC','Q0.2'],['NO','I0.6']],['OUT','Q0.1']],[[['NO','M0.1'],['NO','I0.5']]],[[['NO','M0.1'],['NO','Q0.1']]]],
+      [[6,2],[7,2],[10,2],[11,2],[13,2],[14,2]])},
+  parking:{name:['停车场闸门（5 个车位）','Car park gate (5 spaces)'],scene:'parking',sensors:{2:{kind:'prox'},3:{kind:'limit'},4:{kind:'limit'},5:{kind:'photo'}},analog:{2:{unit:''}},
+    modes:['push','push','sensor','sensor','sensor','sensor'],colors:['#39d98a','#4da3ff','#ff6161','#39d98a'],
+    sym:{'I0.0':['来一辆车','Car arrives'],'I0.1':['开走一辆','Car leaves'],'I0.2':['来车感应','Car waiting'],'I0.3':['杆到顶','Arm up'],'I0.4':['杆到底','Arm down'],'I0.5':['杆下有车','Under arm'],
+      'Q0.0':['抬杆','Raise arm'],'Q0.1':['落杆','Lower arm'],'Q0.2':['满位灯','Full lamp'],'Q0.3':['有位灯','Space lamp'],'T0':['延时 1 秒','Wait 1 s'],'AI2':['车辆数','Cars inside']},
+    g:()=>{const g=grid([[[['GT','AI2',4]],['OUT','Q0.2']],[[['LT','AI2',5]],['OUT','Q0.3']],
+      [[['NO','I0.2'],['NC','Q0.2'],['NC','I0.3']],['OUT','Q0.0']],
+      [[['NO','I0.3'],['NC','I0.2'],['NC','I0.5']],['TON','T0',1000]],[[]],
+      [[['NO','T0'],['NC','I0.4'],['NC','I0.5'],['NC','Q0.0']],['OUT','Q0.1']],[[['NO','Q0.1']]]],[[3,1],[3,2],[5,1]]);
+      g.cells[key(4,1)]={t:'NO',a:'Q0.2'};return g;}},
+  washer:{name:['洗衣机','Washing machine'],scene:'washer',sensors:{3:{kind:'level'},4:{kind:'level'}},modes:['push','push','toggle','sensor','sensor'],
+    colors:['#4da3ff','#39d98a','#ff9f43','#b07cff','#ff6161','#ffcc33'],
+    sym:{'I0.0':['启动','Start'],'I0.1':['停止','Stop'],'I0.2':['门已关好','Door shut'],'I0.3':['水满','Water full'],'I0.4':['水空','Water empty'],
+      'M0.0':['运行中','Running'],'M0.1':['已进满水','Filled'],'M0.2':['已排空','Drained'],'M0.3':['洗完了','Finished'],
+      'Q0.0':['进水阀','Fill valve'],'Q0.1':['洗涤电机','Wash motor'],'Q0.2':['排水泵','Drain pump'],'Q0.3':['脱水','Spin'],'Q0.4':['门锁','Door lock'],'Q0.5':['蜂鸣器','Buzzer'],
+      'T0':['洗涤 8 秒','Wash 8 s'],'T1':['脱水 5 秒','Spin 5 s'],'T2':['响 3 秒','Buzz 3 s']},
+    g:()=>{const g=grid([[[['NO','I0.0'],['NC','I0.1'],['NO','I0.2'],['NC','T1']],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0'],['NO','I0.3']],['OUT','M0.1']],[[]],
+      [[['NO','M0.0'],['NC','M0.1']],['OUT','Q0.0']],[[['NO','M0.1'],['NC','T0']],['OUT','Q0.1']],
+      [[['NO','M0.1']],['TON','T0',8000]],[[['NO','T0'],['W']],['OUT','Q0.2']],[[['NC','M0.0'],['NC','I0.4']]],
+      [[['NO','T0'],['NO','I0.4']],['OUT','M0.2']],[[]],
+      [[['NO','M0.2'],['NC','T1']],['OUT','Q0.3']],[[['NO','M0.2']],['TON','T1',5000]],
+      [[['NO','T1'],['NC','T2']],['OUT','M0.3']],[[['NO','M0.3']]],[[['NO','M0.3']],['TON','T2',3000]],[[['NO','M0.3']],['OUT','Q0.5']],
+      [[['NO','M0.0']],['OUT','Q0.4']],[[['NC','I0.4']]]],[[0,1],[2,1],[2,2],[7,2],[9,1],[9,2],[13,1],[17,1]]);
+      g.cells[key(3,1)]={t:'NO',a:'M0.1'};g.cells[key(10,1)]={t:'NO',a:'M0.2'};return g;}},
+  street:{name:['智能路灯（光线+人体感应）','Smart street light (light + motion)'],scene:'street',sensors:{1:{kind:'photo'}},analog:{2:{unit:'%'}},modes:['toggle','sensor'],colors:['#d9b75a','#fff3c0'],
+    sym:{'I0.0':['手动开灯','Manual on'],'I0.1':['有人经过','Person'],'AI2':['光线','Daylight'],'M0.0':['天黑','Dark'],'M0.1':['有人','Someone here'],'Q0.0':['半亮','Dim'],'Q0.1':['全亮','Full'],'T0':['人走后 3 秒','3 s after']},
+    g:()=>grid([[[['LT','AI2',30],['LT','AI2',40]],['OUT','M0.0']],[[['NO','M0.0']]],
+      [[['NO','M0.0']],['OUT','Q0.0']],[[['NO','I0.0']]],
+      [[['NO','I0.1'],['NO','M0.0'],['NC','T0']],['OUT','M0.1']],[[['NO','M0.1']]],
+      [[['NO','M0.1'],['NC','I0.1']],['TON','T0',3000]],[[['NO','M0.1']],['OUT','Q0.1']]],[[0,1],[2,1],[4,1]])},
+  alarm:{name:['防盗报警','Burglar alarm'],scene:'alarm',sensors:{1:{kind:'limit'},2:{kind:'limit'},3:{kind:'prox'}},modes:['toggle','toggle','toggle','sensor','push'],
+    colors:['#39d98a','#ff6161','#ff4d4d','#f5b544'],
+    sym:{'I0.0':['布防开关','Arm switch'],'I0.1':['大门打开','Door open'],'I0.2':['窗户打破','Window broken'],'I0.3':['人体感应','Motion'],'I0.4':['解除警报','Reset'],
+      'M0.0':['进门倒数','Entry delay'],'M0.1':['报警中','Alarm'],'Q0.0':['布防灯','Armed lamp'],'Q0.1':['警笛','Siren'],'Q0.2':['闪灯','Strobe'],'Q0.3':['倒数提示','Countdown'],
+      'T0':['离家 5 秒','Exit 5 s'],'T1':['进门 5 秒','Entry 5 s'],'T2':['闪·亮','Flash A'],'T3':['闪·灭','Flash B']},
+    g:()=>{const g=grid([[[['NO','I0.0']],['OUT','Q0.0']],[[['NO','I0.0']],['TON','T0',5000]],
+      [[['NO','T0'],['NO','I0.1'],['NC','I0.4']],['OUT','M0.0']],[[]],
+      [[['NO','M0.0']],['TON','T1',5000]],
+      [[['NO','T1'],['W']],['SET','M0.1']],[[['NO','T0'],['NO','I0.2']]],[[['NO','T0'],['NO','I0.3']]],
+      [[['NO','I0.4']],['RST','M0.1']],[[['NC','I0.0']]],
+      [[['NO','M0.1']],['OUT','Q0.1']],[[['NO','M0.1'],['NC','T3']],['TON','T2',300]],[[['NO','T2']],['TON','T3',300]],
+      [[['NO','M0.1'],['NC','T2']],['OUT','Q0.2']],[[['NO','M0.0'],['NC','M0.1']],['OUT','Q0.3']]],[[2,1],[2,2],[5,2],[6,2],[8,1]]);
+      g.cells[key(3,1)]={t:'NO',a:'M0.0'};return g;}},
   flasher:{name:['闪烁灯','Flashing light'],modes:['push','push'],colors:['#ff9f43','#4da3ff'],
     sym:{'I0.0':['开','On'],'I0.1':['关','Off'],'M0.0':['使能','Enable'],'T0':['亮','On time'],'T1':['灭','Off time'],'Q0.0':['灯 A','Lamp A'],'Q0.1':['灯 B','Lamp B']},
     g:()=>grid([[[['P','I0.0']],['SET','M0.0']],[[['NO','I0.1']],['RST','M0.0']],
