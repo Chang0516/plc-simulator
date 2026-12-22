@@ -228,8 +228,8 @@ const I18N={
   copyAll:'复制',restore:'恢复',copied:'已复制',copyManual:'已全选，请长按或按 Ctrl+C 复制',restoredN:n=>`已恢复 ${n} 个程序`,badData:'内容格式不对，无法恢复',storageErr:'保存失败：存储空间不可用',
   tOut:'触点只能放在左边的格子',tPin:'这一格是上面定时器/计数器的复位线 R，请把复位条件的触点放在这一行左边',tDrag:'按住拖到梯形图的格子里',tArm:'已选中，点一个格子放置（再点工具取消）',noName:'—',
   areas:{I:'输入 I',Q:'输出 Q',M:'中间位 M',T:'定时器 T（秒）',C:'计数器 C',AI:'模拟量 AI'},
-  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉',lift:'三层电梯',parking:'停车场',washer:'洗衣机',street:'智能路灯',alarm:'防盗报警'},
-  sceneMap:{lift:'上行 <b>Q0.0</b> · 下行 <b>Q0.1</b> · 开门 <b>Q0.2</b><br>一/二/三楼到位 <b>I0.3 I0.4 I0.5</b> · 门关好 <b>I0.6</b>',
+  scene:'现场动画',analog:'模拟量 AI',scenes:{none:'无',tank:'水箱',conveyor:'传送带',traffic:'红绿灯',motor:'电机',motor2:'正反转电机',door:'自动门',heater:'加热炉',lift:'三层电梯',parking:'停车场',washer:'洗衣机',street:'智能路灯',alarm:'防盗报警',quiz:'抢答器'},
+  sceneMap:{quiz:'选手灯 LA <b>Q0.0</b> · LB <b>Q0.1</b> · LC <b>Q0.2</b> · 蜂鸣器 <b>Q0.3</b><br>抢答按钮 <b>I0.0 I0.1 I0.2</b> · 评审复位 <b>I0.3</b>',lift:'上行 <b>Q0.0</b> · 下行 <b>Q0.1</b> · 开门 <b>Q0.2</b><br>一/二/三楼到位 <b>I0.3 I0.4 I0.5</b> · 门关好 <b>I0.6</b>',
     parking:'抬杆 <b>Q0.0</b> · 落杆 <b>Q0.1</b> · 满位灯 <b>Q0.2</b><br>来车 <b>I0.2</b> · 杆到顶 <b>I0.3</b> · 杆到底 <b>I0.4</b> · 杆下有车 <b>I0.5</b> · 车辆数 <b>AI2</b>',
     washer:'进水 <b>Q0.0</b> · 洗涤 <b>Q0.1</b> · 排水 <b>Q0.2</b> · 脱水 <b>Q0.3</b> · 门锁 <b>Q0.4</b><br>先把门关好（<b>I0.2</b> 打到 ON）再按启动<br>水满 <b>I0.3</b> · 水空 <b>I0.4</b>',
     street:'半亮 <b>Q0.0</b> · 全亮 <b>Q0.1</b><br>光线 <b>AI2</b>（昼夜自动变化）· 有人经过 <b>I0.1</b>',
@@ -237,7 +237,7 @@ const I18N={
     conveyor:'传送带 <b>Q0.0</b> · 箱满灯 <b>Q0.1</b><br>光电传感器 <b>I0.2</b>（瓶子经过自动 ON）· 换箱 <b>I0.3</b>',
     traffic:'红 <b>Q0.0</b> · 绿 <b>Q0.1</b> · 黄 <b>Q0.2</b>',motor:'电机 <b>Q0.0</b> · 过载 <b>I0.2</b>'},
   drvLbl:{tank:{5:'高液位传感器',6:'低液位传感器',AI0:'液位'},conveyor:{2:'光电传感器'},door:{1:'开到位限位',2:'关到位限位'},heater:{AI1:'温度'},lift:{3:'一楼到位',4:'二楼到位',5:'三楼到位',6:'门已关好'},parking:{2:'来车感应',3:'杆到顶',4:'杆到底',5:'杆下有车',AI2:'车辆数'},washer:{3:'水满',4:'水空'},street:{1:'有人经过',AI2:'光线'}},
-  full5:'满位',
+  full5:'满位',jury:'评审',
   short:'短路！',fwd:'正转',rev:'反转',heat:'外部热源',person:'有人',
   inSet:'输入设置',aiSet:'模拟量设置',sensor:'传感器',sk:{photo:'光电',prox:'接近',limit:'限位',level:'液位',other:'其他'},
   trig:'触发方式',manual:'手动（按住）',auto:'自动脉冲',period:'周期（秒）',onTime:'每次 ON（秒）',
@@ -257,8 +257,8 @@ const I18N={
   copyAll:'Copy',restore:'Restore',copied:'Copied',copyManual:'Selected — long-press or press Ctrl+C to copy',restoredN:n=>`Restored ${n} programs`,badData:'That text is not a valid backup',storageErr:'Could not save: storage is unavailable',
   tOut:'Contacts go in the left cells',tPin:'This cell is the R (reset) line of the timer/counter above; put the reset contacts on the left of this row',tDrag:'Hold and drag it onto the ladder grid',tArm:'Selected: tap a cell to place it (tap the tool again to cancel)',noName:'—',
   areas:{I:'Inputs I',Q:'Outputs Q',M:'Memory M',T:'Timers T (s)',C:'Counters C',AI:'Analog AI'},
-  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven',lift:'3-floor lift',parking:'Car park',washer:'Washing machine',street:'Smart street light',alarm:'Burglar alarm'},
-  sceneMap:{lift:'Up <b>Q0.0</b> · Down <b>Q0.1</b> · Open door <b>Q0.2</b><br>At floor 1/2/3 <b>I0.3 I0.4 I0.5</b> · Door closed <b>I0.6</b>',
+  scene:'Live scene',analog:'Analog AI',scenes:{none:'None',tank:'Tank',conveyor:'Conveyor',traffic:'Traffic light',motor:'Motor',motor2:'Fwd/Rev motor',door:'Automatic door',heater:'Oven',lift:'3-floor lift',parking:'Car park',washer:'Washing machine',street:'Smart street light',alarm:'Burglar alarm',quiz:'Pop quiz'},
+  sceneMap:{quiz:'Lamps LA <b>Q0.0</b> · LB <b>Q0.1</b> · LC <b>Q0.2</b> · Buzzer <b>Q0.3</b><br>Player buttons <b>I0.0 I0.1 I0.2</b> · Jury reset <b>I0.3</b>',lift:'Up <b>Q0.0</b> · Down <b>Q0.1</b> · Open door <b>Q0.2</b><br>At floor 1/2/3 <b>I0.3 I0.4 I0.5</b> · Door closed <b>I0.6</b>',
     parking:'Raise <b>Q0.0</b> · Lower <b>Q0.1</b> · Full lamp <b>Q0.2</b><br>Car waiting <b>I0.2</b> · Arm up <b>I0.3</b> · Arm down <b>I0.4</b> · Car under arm <b>I0.5</b> · Cars inside <b>AI2</b>',
     washer:'Fill <b>Q0.0</b> · Wash <b>Q0.1</b> · Drain <b>Q0.2</b> · Spin <b>Q0.3</b> · Door lock <b>Q0.4</b><br>Shut the door first (<b>I0.2</b> ON), then press Start<br>Water full <b>I0.3</b> · Water empty <b>I0.4</b>',
     street:'Dim <b>Q0.0</b> · Full <b>Q0.1</b><br>Daylight <b>AI2</b> (day/night runs by itself) · Person passing <b>I0.1</b>',
@@ -266,7 +266,7 @@ const I18N={
     conveyor:'Conveyor <b>Q0.0</b> · Box-full lamp <b>Q0.1</b><br>Photo sensor <b>I0.2</b> (ON as a bottle passes) · New box <b>I0.3</b>',
     traffic:'Red <b>Q0.0</b> · Green <b>Q0.1</b> · Yellow <b>Q0.2</b>',motor:'Motor <b>Q0.0</b> · Overload <b>I0.2</b>'},
   drvLbl:{tank:{5:'High level sensor',6:'Low level sensor',AI0:'Level'},conveyor:{2:'Photo sensor'},door:{1:'Open limit',2:'Closed limit'},heater:{AI1:'Temperature'},lift:{3:'At floor 1',4:'At floor 2',5:'At floor 3',6:'Door closed'},parking:{2:'Car waiting',3:'Arm up',4:'Arm down',5:'Car under arm',AI2:'Cars inside'},washer:{3:'Water full',4:'Water empty'},street:{1:'Person passing',AI2:'Daylight'}},
-  full5:'FULL',
+  full5:'FULL',jury:'Jury',
   short:'SHORT!',fwd:'Forward',rev:'Reverse',heat:'External heat',person:'Person',
   inSet:'Input settings',aiSet:'Analog settings',sensor:'Sensor',sk:{photo:'Photoelectric',prox:'Proximity',limit:'Limit switch',level:'Level',other:'Other'},
   trig:'Trigger',manual:'Manual (hold)',auto:'Auto pulse',period:'Period (s)',onTime:'ON time (s)',
@@ -400,6 +400,20 @@ const SCENES={
       s+=`<rect x="160" y="10" width="34" height="92" rx="8" fill="#1b242f" stroke="#5d6c80"/><line x1="177" y1="102" x2="177" y2="122" stroke="#5d6c80" stroke-width="4"/>`;
       [[0,'#ff4d4d',28],[2,'#ffcc33',56],[1,'#39d98a',84]].forEach(([i,c,y])=>s+=`<circle cx="177" cy="${y}" r="11" fill="${lit(q[i],c)}"/><text x="200" y="${y+3}" font-size="8" fill="#f5b544" font-family="monospace">Q0.${i}</text>`);
       s+=`<g transform="translate(${st.car} 126)"><rect width="30" height="13" rx="4" fill="#4da3ff"/><circle cx="7" cy="14" r="3.5" fill="#0e1318"/><circle cx="23" cy="14" r="3.5" fill="#0e1318"/></g>`;
+      return s;}},
+  quiz:{init:()=>({}),step:()=>({}),
+    draw(){const q=S.mem.Q,i=S.inEff,c=['#ff6161','#39d98a','#4da3ff'];
+      const man=(x,y,f)=>`<circle cx="${x}" cy="${y}" r="9" fill="#ffb27a"/><path d="M${x-15} ${y+36}v-14a12 12 0 0 1 12 -12h6a12 12 0 0 1 12 12v14z" fill="${f}"/>`;
+      let s=`<rect y="146" width="240" height="20" fill="#1b2128"/>`;
+      s+=man(32,78,'#8796a8')+`<rect x="12" y="106" width="40" height="42" rx="3" fill="#6b4a2f"/><circle cx="32" cy="116" r="6" fill="${i[3]?'#f5b544':'#a33b3b'}"/><text x="32" y="132" font-size="9" text-anchor="middle" fill="#f5b544" font-family="monospace">I0.3</text><text x="32" y="143" font-size="9" text-anchor="middle" fill="#dbe3ec">${T('jury')}</text>`;
+      ['A','B','C'].forEach((n,k)=>{const x=98+k*52;
+        if(q[k])s+=`<circle cx="${x}" cy="24" r="21" fill="${c[k]}" opacity=".3"/>`;
+        s+=`<circle cx="${x}" cy="24" r="13" fill="${lit(q[k],c[k])}" stroke="#5d6c80"/><text x="${x}" y="28" font-size="11" font-weight="700" text-anchor="middle" fill="${q[k]?'#0e1318':'#8796a8'}">L${n}</text><text x="${x}" y="54" font-size="9" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.${k}</text>`;
+        s+=man(x,74,c[k]);});
+      s+=`<rect x="72" y="106" width="156" height="42" rx="4" fill="#33404f"/>`;
+      ['A','B','C'].forEach((n,k)=>{const x=98+k*52;s+=`<rect x="${x-13}" y="${i[k]?103:99}" width="26" height="9" rx="4" fill="${c[k]}"/><rect x="${x-16}" y="108" width="32" height="6" rx="2" fill="#10161d"/><text x="${x}" y="126" font-size="9" text-anchor="middle" fill="#f5b544" font-family="monospace">I0.${k}</text><text x="${x}" y="141" font-size="12" font-weight="700" text-anchor="middle" fill="#dbe3ec">${n}</text>`;});
+      s+=`<path d="M20 38q4 -4 4 -13a8 8 0 0 1 16 0q0 9 4 13z" fill="${lit(q[3],'#ffcc33')}" stroke="#5d6c80"/><circle cx="32" cy="41" r="3.5" fill="${lit(q[3],'#ffcc33')}" stroke="#5d6c80"/><text x="32" y="57" font-size="9" text-anchor="middle" fill="#f5b544" font-family="monospace">Q0.3</text>`;
+      if(q[3])s+=`<path d="M13 16q-6 10 0 20M51 16q6 10 0 20" stroke="#ffcc33" stroke-width="2.5" fill="none"/>`;
       return s;}},
   lift:{init:()=>({y:0,d:0}),
     step(st,dt){const q=S.mem.Q,s=dt/1000;if(q[0]&&!q[1])st.y+=.45*s;else if(q[1]&&!q[0])st.y-=.45*s;
@@ -586,6 +600,13 @@ const EX={
   onebtn:{name:['单按钮启停（上升沿）','One-button on/off (rising edge)'],modes:['push'],colors:['#f5b544'],
     sym:{'I0.0':['按钮','Button'],'M0.0':['单次脉冲','One-shot pulse'],'Q0.0':['灯','Lamp']},
     g:()=>grid([[[['P','I0.0']],['OUT','M0.0']],[[['NO','M0.0'],['NC','Q0.0']],['OUT','Q0.0']],[[['NC','M0.0'],['NO','Q0.0']]]],[[1,2]])},
+  quiz:{name:['三人抢答器（课堂练习）','Pop quiz, 3 players (class exercise)'],scene:'quiz',modes:['push','push','push','push'],colors:['#ff6161','#39d98a','#4da3ff','#ffcc33'],
+    sym:{'I0.0':['选手 A','Player A'],'I0.1':['选手 B','Player B'],'I0.2':['选手 C','Player C'],'I0.3':['评审复位','Jury reset'],
+      'Q0.0':['灯 LA','Lamp LA'],'Q0.1':['灯 LB','Lamp LB'],'Q0.2':['灯 LC','Lamp LC'],'Q0.3':['蜂鸣器','Buzzer'],'M0.0':['有人抢到','Answered'],'T0':['响 2 秒','Buzz 2 s']},
+    g:()=>grid([[[['NO','I0.0'],['NC','Q0.1'],['NC','Q0.2']],['SET','Q0.0']],[[['NO','I0.1'],['NC','Q0.0'],['NC','Q0.2']],['SET','Q0.1']],[[['NO','I0.2'],['NC','Q0.0'],['NC','Q0.1']],['SET','Q0.2']],
+      [[['NO','I0.3']],['RST','Q0.0']],[[['NO','I0.3']],['RST','Q0.1']],[[['NO','I0.3']],['RST','Q0.2']],
+      [[['NO','Q0.0']],['OUT','M0.0']],[[['NO','Q0.1']]],[[['NO','Q0.2']]],
+      [[['NO','M0.0']],['TON','T0',2000]],[[['NO','M0.0'],['NC','T0']],['OUT','Q0.3']]],[[6,1],[7,1]])},
   lift:{name:['三层电梯','3-floor lift'],scene:'lift',sensors:{3:{kind:'prox'},4:{kind:'prox'},5:{kind:'prox'},6:{kind:'limit'}},
     modes:['push','push','push','sensor','sensor','sensor','sensor'],colors:['#39d98a','#4da3ff','#f5b544'],
     sym:{'I0.0':['叫梯 1F','Call 1F'],'I0.1':['叫梯 2F','Call 2F'],'I0.2':['叫梯 3F','Call 3F'],'I0.3':['一楼到位','At 1F'],'I0.4':['二楼到位','At 2F'],'I0.5':['三楼到位','At 3F'],'I0.6':['门已关好','Door closed'],
